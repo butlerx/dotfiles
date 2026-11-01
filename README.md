@@ -128,6 +128,20 @@ including the fonts, since macOS reads user fonts from `~/Library/Fonts`.
 See [`mozilla/README.md`](mozilla/README.md) and
 [`weechat/README.md`](weechat/README.md).
 
+### Home Assistant (artemis only)
+
+| Source                                        | Destination (copied)                          |
+| --------------------------------------------- | --------------------------------------------- |
+| `config/homeassistant/compose.yaml`           | `~/.config/homeassistant/compose.yaml`        |
+| `local/share/homeassistant/configuration.yaml` | `~/.local/share/homeassistant/configuration.yaml` |
+
+Runs Home Assistant plus a Matter Server (`ws://localhost:5580/ws`) in Docker
+with host networking, which HomeKit and Matter need for mDNS and pairing.
+Both files are copied rather than symlinked, so the paths resolve inside the
+container. A sync runs `docker compose up -d` and restarts Home Assistant.
+State (`.storage`, the database, UI-made automations) stays untracked in
+`~/.local/share/homeassistant`. UI at `http://artemis:8123`.
+
 ## Cross-platform
 
 Linux-only files are guarded with `when=os:linux` and skipped everywhere else;

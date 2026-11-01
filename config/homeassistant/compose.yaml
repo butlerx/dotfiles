@@ -1,0 +1,40 @@
+# pets: destfile=~/.config/homeassistant/compose.yaml
+# pets: when=os:linux
+# pets: when=hostname:artemis
+# pets: post=docker compose -f /home/butlerx/.config/homeassistant/compose.yaml up -d
+
+# Home Assistant on artemis. Host networking is required for HomeKit
+# (mDNS discovery + HAP pairing) and for discovering LAN devices.
+# State lives in ~/.local/share/homeassistant and is NOT tracked here;
+# only configuration.yaml is (see local/share/homeassistant/).
+
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    restart: unless-stopped
+    network_mode: host
+    cap_add:
+      - NET_ADMIN  # Bluetooth adapter management
+      - NET_RAW
+    environment:
+      TZ: Europe/Dublin
+    volumes:
+      - /home/butlerx/.local/share/homeassistant:/config
+      - /etc/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro
+
+  # Matter controller for HA. Devices already in Apple Home are shared in
+  # via Matter multi-admin; Thread ones keep using the HomePod/Apple TV
+  # border router. HA connects to ws://localhost:5580/ws.
+  matter-server:
+    container_name: matter-server
+    image: ghcr.io/home-assistant-libs/python-matter-server:stable
+    restart: unless-stopped
+    network_mode: host
+    security_opt:
+      - apparmor:unconfined
+    command: --storage-path /data --paa-root-cert-dir /data/credentials
+    volumes:
+      - /home/butlerx/.local/share/matter-server:/data
+      - /run/dbus:/run/dbus:ro

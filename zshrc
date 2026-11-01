@@ -1,5 +1,5 @@
 # pets: package=zsh
-# pets: package=cargo:exa
+# pets: package=cargo:eza
 # pets: package=bat
 # pets: symlink=~/.zshrc
 

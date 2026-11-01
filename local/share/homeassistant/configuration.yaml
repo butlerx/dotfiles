@@ -1,0 +1,25 @@
+# pets: destfile=~/.local/share/homeassistant/configuration.yaml
+# pets: when=os:linux
+# pets: when=hostname:artemis
+# pets: post=docker compose -f /home/butlerx/.config/homeassistant/compose.yaml restart
+
+# Copied (not symlinked) so it resolves inside the container.
+# Edit here, then `pets sync` to deploy and restart Home Assistant.
+# automations/scripts/scenes stay UI-managed and untracked.
+
+homeassistant:
+  name: Home
+  time_zone: Europe/Dublin
+  unit_system: metric
+  country: IE
+  currency: EUR
+
+# Pulls in zeroconf, ssdp, discovery, etc. HomeKit needs zeroconf.
+default_config:
+
+frontend:
+  themes: !include_dir_merge_named themes
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
