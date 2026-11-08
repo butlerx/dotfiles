@@ -1,0 +1,4 @@
+# pets: symlink=~/.config/wger
+# pets: when=os:linux
+# pets: when=hostname:artemis
+# pets: post=docker compose -f /home/butlerx/.config/wger/compose.yaml up -d
