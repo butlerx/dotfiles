@@ -1,7 +1,7 @@
 # pets: destfile=~/.local/share/homeassistant/configuration.yaml
 # pets: when=os:linux
 # pets: when=hostname:artemis
-# pets: post=docker compose -f /home/butlerx/.config/homeassistant/compose.yaml restart
+# pets: post=docker compose -f /home/butlerx/.config/homeassistant/compose.yaml restart homeassistant
 
 # Copied (not symlinked) so it resolves inside the container.
 # Edit here, then `pets sync` to deploy and restart Home Assistant.
@@ -23,3 +23,11 @@ frontend:
 automation: !include automations.yaml
 script: !include scripts.yaml
 scene: !include scenes.yaml
+
+light:
+  - platform: group
+    name: Bedside lights
+    unique_id: bedside_lights
+    entities:
+      - light.left_bedside_light
+      - light.right_bedside_light
