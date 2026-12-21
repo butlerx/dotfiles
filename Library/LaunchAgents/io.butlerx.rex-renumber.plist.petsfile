@@ -1,0 +1,3 @@
+# pets: symlink=~/Library/LaunchAgents/io.butlerx.rex-renumber.plist
+# pets: when=os:macos
+# pets: post=launchctl load -w /Users/cbutler/Library/LaunchAgents/io.butlerx.rex-renumber.plist

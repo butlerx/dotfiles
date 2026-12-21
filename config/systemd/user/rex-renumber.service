@@ -1,0 +1,19 @@
+# pets: symlink=~/.config/systemd/user/rex-renumber.service
+# pets: when=os:linux
+# pets: post=systemctl --user daemon-reload
+# pets: post=systemctl --user enable --now rex-renumber.service
+
+# Keeps sidebar tab numbers in step with tab positions (config/rex/renumber.lua).
+
+[Unit]
+Description=Rex tab renumbering
+After=rex.service
+Requires=rex.socket
+
+[Service]
+ExecStart=%h/.local/bin/rex do %h/.config/rex/renumber.lua --all
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=default.target
