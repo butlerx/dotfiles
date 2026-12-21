@@ -1,0 +1,45 @@
+# pets: symlink=~/.config/systemd/user/rex.service
+# pets: when=os:linux
+# pets: post=systemctl --user daemon-reload
+
+# Personal Rex server, started on demand by rex.socket. Based on the unit that
+# `rex server install` writes; that command's copy has the full commentary.
+# Rex lives in ~/.local/bin (installed by `rex server install`).
+#
+# The server does not reload ~/.config/rex/init.lua on its own. Restarting
+# saves and restores every session:
+#
+#   systemctl --user restart rex.service
+#
+# Lingering keeps it up while logged out and starts it at boot (once per box):
+#
+#   loginctl enable-linger
+
+[Unit]
+Description=Rex Personal Server
+Documentation=https://superlogical.com
+
+[Service]
+Type=notify
+NotifyAccess=main
+# Clear any GODEBUG the session sets; Go refuses removed old values.
+Environment=GODEBUG=
+# --tailscale serves the API on the tailnet as its own node, %H-rex (e.g.
+# artemis-rex), so the Mac and phone apps reach it from anywhere. First start
+# needs a sign-in: the URL is in `rex server status`.
+ExecStart=%h/.local/bin/rex server run --log-format text --tailscale --tailscale-hostname %H-rex
+Restart=on-failure
+RestartSec=5s
+# SIGTERM the server alone so it saves sessions before terminals close.
+KillMode=mixed
+# An OOM kill in one terminal must not stop the whole unit.
+OOMPolicy=continue
+OOMScoreAdjust=0
+# Hand the cgroup to the server so each terminal gets its own cgroup.
+# REX_CGROUP_DELEGATED must never be set without Delegate=yes.
+Delegate=yes
+DelegateSubgroup=server
+Environment=REX_CGROUP_DELEGATED=1
+
+[Install]
+WantedBy=default.target

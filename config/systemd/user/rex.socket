@@ -1,0 +1,25 @@
+# pets: symlink=~/.config/systemd/user/rex.socket
+# pets: when=os:linux
+# pets: post=systemctl --user enable --now rex.socket
+
+# Holds the Rex socket from login and starts rex.service on the first
+# connection. `systemctl --user enable` reloads unit files itself.
+#
+# To stop the server and keep it stopped:
+#
+#   systemctl --user stop rex.socket rex.service
+
+[Unit]
+Description=Rex Personal Server Socket
+Documentation=https://superlogical.com
+
+[Socket]
+# %t is $XDG_RUNTIME_DIR, the path every `rex` command looks for.
+ListenStream=%t/rex/server.sock
+# Only this account may connect; the server refuses a wider socket.
+SocketMode=0600
+DirectoryMode=0700
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target
