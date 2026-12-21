@@ -9,8 +9,7 @@ local P = "ctrl+a>"
 -- Prefix passthrough --------------------------------------------------------
 -- tmux: bind-key a send-prefix
 rex.bind(P .. "a", "pane.send_key", { key = "ctrl+a" })
--- tmux: bind-key C-a last-window (closest Rex action: jump back in focus history)
-rex.bind(P .. "ctrl+a", "client.navigate.back")
+-- ctrl+a ctrl+a (last-window) is in the tabs section below.
 
 -- Splits (tmux.conf: v = side by side, b and " = stacked) --------------------
 rex.bind(P .. "v", "pane.split", { direction = "right" })
@@ -62,15 +61,126 @@ rex.bind("ctrl+k", navigate("up"))
 rex.bind("ctrl+l", navigate("right"))
 
 -- Windows -> tabs ------------------------------------------------------------
-rex.bind(P .. "c", "client.tab.new")
-rex.bind(P .. "n", "client.tab.next")
-rex.bind(P .. "p", "client.tab.previous")
-rex.bind(P .. ",", "client.tab.rename")
-rex.bind(P .. "shift+7", "client.tab.close") -- &
+-- Rex has no "last tab" action, so track it per session, like tmux's
+-- last-window. observe() runs before and after every tab switch made by these
+-- bindings; a switch made some other way (mouse, cmd+digit) is still caught as
+-- one hop the next time any of them runs.
+local seen, last = {}, {}
+
+local function view(sid)
+  local v = rex.call("session.view", { session_id = sid })
+  return v
+end
+
+local function observe(sid)
+  local v = view(sid)
+  if not v then return nil end
+  local a = v.active_window_id
+  if seen[sid] and seen[sid] ~= a then last[sid] = seen[sid] end
+  seen[sid] = a
+  return v
+end
+
+local function has_window(v, id)
+  for _, w in ipairs(v.windows) do
+    if w.window_id == id then return true end
+  end
+  return false
+end
+
+-- Number tabs in the sidebar, like tmux's window index: a tab named "edge"
+-- in position 3 becomes "3 edge", matching ctrl+a 3. Tabs still on Rex's
+-- default name ("Window 1a2b3c4d") show a live program title in the sidebar,
+-- so they are left alone rather than frozen, but still count.
+local function number_tabs(sid)
+  -- reading and relabelling need the caller attached to the session
+  rex.call("session.attach", { session_id = sid })
+  local v = rex.call("session.view", { session_id = sid })
+  if not v then return end
+  for i, w in ipairs(v.windows) do
+    local base = (w.label or ""):gsub("^%d+%s+", "")
+    if base ~= "" and not base:match("^Window %x+$") then
+      local want = tostring(i) .. " " .. base
+      if w.label ~= want then
+        local ok, e = rex.call("session.set_window_label",
+          { session_id = sid, window_id = w.window_id, label = want })
+        if not ok then rex.log("warn", "number_tabs: " .. tostring(e)) end
+      end
+    end
+  end
+end
+
+rex.action{
+  name     = "number_tabs",
+  title    = "Number Tabs",
+  keywords = "renumber tab window index",
+  run      = function()
+    local res = rex.call("session.list", {})
+    for _, s in ipairs(res and res.sessions or {}) do number_tabs(s.session_id) end
+  end,
+}
+
+-- run fn(ctx, view) between two observe() calls
+local function tab_key(fn)
+  return function(ctx)
+    if not ctx.session_id then return false end
+    local v = observe(ctx.session_id)
+    if not v then return false end
+    fn(ctx, v)
+    observe(ctx.session_id)
+    pcall(number_tabs, ctx.session_id)
+    return true
+  end
+end
+
+local function focus(sid, id)
+  rex.call("session.focus_window", { session_id = sid, window_id = id })
+end
+
+local function new_tab(ctx, label)
+  local cwd
+  if ctx.block_id then
+    local ok, p = pcall(rex.block.call, "com.superlogical.terminal", "process",
+      { block_id = ctx.block_id })
+    cwd = ok and p and p.foreground and p.foreground.cwd or nil
+  end
+  local res, err = rex.session.new_window{
+    session_id   = ctx.session_id,
+    window_label = label,
+    focus        = true,
+    layout       = rex.layout.block{
+      flavor  = "com.superlogical.terminal.shell",
+      options = { cwd = cwd },
+    },
+  }
+  if not res then error("new tab: " .. tostring(err)) end
+end
+
+-- tmux: bind-key C-a last-window
+rex.bind(P .. "ctrl+a", tab_key(function(ctx, v)
+  local target = last[ctx.session_id]
+  if target and target ~= v.active_window_id and has_window(v, target) then
+    focus(ctx.session_id, target)
+  end
+end))
+
+-- tmux.conf: bind c new-window -c "#{pane_current_path}"
+rex.bind(P .. "c", tab_key(function(ctx) new_tab(ctx, nil) end))
+rex.bind(P .. "n", tab_key(function(ctx)
+  rex.call("session.focus_next_window", { session_id = ctx.session_id, wrap = true })
+end))
+rex.bind(P .. "p", tab_key(function(ctx)
+  rex.call("session.focus_previous_window", { session_id = ctx.session_id, wrap = true })
+end))
 -- base-index 1: ctrl+a 1 is the first tab
 for i = 1, 9 do
-  rex.bind(P .. tostring(i), "client.tab.goto", { index = i })
+  rex.bind(P .. tostring(i), tab_key(function(ctx, v)
+    local w = v.windows[i]
+    if w then focus(ctx.session_id, w.window_id) end
+  end))
 end
+rex.bind(P .. ",", "client.tab.rename")
+rex.bind(P .. "shift+7", "client.tab.close") -- &
 
 -- tmux.conf: bind C -> new window, prompt for its name
 rex.action{
@@ -79,22 +189,10 @@ rex.action{
   run   = function(ctx)
     local name = rex.ui.input{ title = "Name of new window", confirm = "Create" }
     if not name or name == "" then return end
-    local cwd
-    if ctx.block_id then
-      local ok, p = pcall(rex.block.call, "com.superlogical.terminal", "process",
-        { block_id = ctx.block_id })
-      cwd = ok and p and p.foreground and p.foreground.cwd or nil
-    end
-    local res, err = rex.session.new_window{
-      session_id   = ctx.session_id,
-      window_label = name,
-      focus        = true,
-      layout       = rex.layout.block{
-        flavor  = "com.superlogical.terminal.shell",
-        options = { cwd = cwd },
-      },
-    }
-    if not res then error("new named tab: " .. tostring(err)) end
+    observe(ctx.session_id)
+    new_tab(ctx, name)
+    observe(ctx.session_id)
+    pcall(number_tabs, ctx.session_id)
   end,
 }
 rex.bind(P .. "shift+c", "tab_new_named")
