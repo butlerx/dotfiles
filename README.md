@@ -65,15 +65,48 @@ directly from `~/.dotfiles` by `zsh.d/14-prompt.zsh`, not linked into `$HOME`.
 
 ### Editors and terminal
 
-| Source                  | Destination                | OS   |
-| ----------------------- | -------------------------- | ---- |
-| `vimrc`                 | `~/.vimrc`                 | both |
-| `config/nvim/`          | `~/.config/nvim`           | both |
-| `tmux.conf`             | `~/.tmux.conf`             | both |
-| `tmux/`                 | `~/.tmux`                  | both |
-| `config/ghostty/config` | `~/.config/ghostty/config` | both |
+| Source                               | Destination                             | OS   |
+| ------------------------------------ | --------------------------------------- | ---- |
+| `vimrc`                              | `~/.vimrc`                              | both |
+| `config/nvim/`                       | `~/.config/nvim`                        | both |
+| `tmux.conf`                          | `~/.tmux.conf`                          | both |
+| `tmux/`                              | `~/.tmux`                               | both |
+| `config/ghostty/config`              | `~/.config/ghostty/config`              | both |
+| `config/ghostty/themes/Monokai Soda` | `~/.config/ghostty/themes/Monokai Soda` | both |
+| `config/rex/init.lua`                | `~/.config/rex/init.lua`                | both |
+| `config/rex/renumber.lua`            | `~/.config/rex/renumber.lua`            | both |
+| `config/rex/appearance.sh`           | `~/.config/rex/appearance.sh` (copy)    | macOS |
 
 See [`config/nvim/README.md`](config/nvim/README.md).
+
+In Rex, `Cmd+T`, `Ctrl+A c` and `Ctrl+A Shift+C` (named tab) open a shell in
+`~`. Splits keep their usual working directory.
+
+#### Rex on macOS
+
+`pets sync` applies [Rex preferences](config/rex/appearance.sh) when it installs
+or updates the script. The saved settings include Hack NFM at 13 pt, vertical
+tabs, focus follows mouse, 30% transparency, 0% blur, Monokai Soda in dark
+mode and Merino Light in light mode. Install the Hack Nerd Font Mono font on
+each Mac. The script only sets the font name and size.
+
+Automatic theme selection uses `jq`. The first import also needs the Rex CLI
+and one running local Rex app with Remote Control enabled. For a manual
+import, run `rex config reload`, press `Ctrl+A :` and choose **Sync Theme from
+Ghostty**. This action reads the theme name from [Ghostty's config](config/ghostty/config).
+
+To carry changes from Rex to another Mac:
+
+1. Run `sh ~/.dotfiles/config/rex/appearance.sh --check` to compare saved
+   preferences with local values. This reads settings without changing them.
+2. Update the corresponding lines in the dotfiles script and commit the
+   changes. Keep theme names portable by avoiding Mac-specific custom IDs.
+3. Pull the changes on the other Mac and run `pets sync` and `rex config reload`.
+   Reopen Rex if needed.
+
+Run `sh ~/.config/rex/appearance.sh` to restore preferences even when the file
+hasn't changed. Only the listed keys are managed. Server connections, Remote
+Control, microphone access, keyboard layout, sessions and history stay local.
 
 ### Development
 

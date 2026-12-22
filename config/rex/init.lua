@@ -203,6 +203,7 @@ rex.action{
   run   = function(ctx) new_tab(ctx, nil) end,
 }
 rex.bind(P .. "c", "tab_new_home")
+rex.bind("cmd+t", "tab_new_home")
 rex.bind(P .. ",", "client.tab.rename")
 rex.bind(P .. "shift+7", "client.tab.close") -- &
 
@@ -233,3 +234,35 @@ rex.bind(P .. "]", "pane.paste")
 rex.bind(P .. "r", "client.config.reload")
 rex.bind(P .. "shift+;", "client.palette.toggle") -- :
 rex.bind(P .. "shift+/", "client.key_hints.show") -- ?
+
+-- Rex stores imported themes on the client. Run this from the command
+-- palette on each Mac after syncing dotfiles or changing Ghostty's theme.
+rex.action{
+  name  = "sync_ghostty_theme",
+  title = "Sync Theme from Ghostty",
+  run   = function()
+    local root = os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME") .. "/.config"
+    local config = root .. "/ghostty"
+    local file = assert(io.open(config .. "/config", "r"))
+    local theme
+    for line in file:lines() do
+      theme = line:match("^%s*theme%s*=%s*(.-)%s*$") or theme
+    end
+    file:close()
+    assert(theme and theme:match("^[^/:]+$"), "Expected a single Ghostty theme name")
+
+    for _, dir in ipairs({
+      config .. "/themes/",
+      "/Applications/Ghostty.app/Contents/Resources/ghostty/themes/",
+    }) do
+      local path = dir .. theme
+      local palette = io.open(path, "r")
+      if palette then
+        palette:close()
+        rex.client.queue("client.theme.import", { path = path })
+        return
+      end
+    end
+    error("Ghostty theme not found: " .. theme)
+  end,
+}
