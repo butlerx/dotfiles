@@ -14,7 +14,7 @@ esac
 (($# <= 1)) || {
   print -u2 'Too many arguments'; exit 2
 }
-for tool in zsh nvim node; do
+for tool in zsh nvim node git jq; do
   command -v "$tool" >/dev/null || {
     print -u2 "Required test tool missing: $tool"; exit 1
   }
@@ -57,7 +57,7 @@ for file in zshrc zsh.d/*.zsh tests/*.zsh; do zsh -n "$file"; done
 print 'PASS: Zsh syntax'
 unit_nvim tests/lua_syntax.lua
 run_checked tests/weechat.test.mjs node tests/weechat.test.mjs
-for test in tests/shell.zsh tests/shell_helpers.zsh; do run_checked "$test" zsh -df "$test"; done
+for test in tests/shell.zsh tests/shell_helpers.zsh tests/agent_worktrees.zsh; do run_checked "$test" zsh -df "$test"; done
 for test in tests/nvim_config.lua tests/nvim_lsp.lua tests/nvim_rex.lua tests/agent_terminal.lua tests/providers.lua; do
   unit_nvim "$test"
 done

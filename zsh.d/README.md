@@ -73,15 +73,19 @@ gwt list
 gwt status
 gwt run BRANCH COMMAND ...
 gwt agent BRANCH [BASE]
+gwt pi BRANCH [BASE] [-- CLI_ARGS...]
+gwt claude BRANCH [BASE] [-- CLI_ARGS...]
+gwt codex BRANCH [BASE] [-- CLI_ARGS...]
 gwt rm BRANCH
 gwt clean
 ```
 
 Worktree setup handles environment files, direnv, shared dependencies,
 worktree-local uv/Node installs and Cargo targets. `gwt agent` prepares a
-worktree and prints its path for an agent launcher. Dirty worktrees are
-protected by cleanup checks. OpenCode launch helpers are available as `gwt oc`
-and `gwt oc-run` when that CLI is installed.
+worktree and prints its path for an agent launcher. The Pi/Claude/Codex
+launchers reuse the branch worktree and apply its direnv/mise environment. Dirty
+worktrees are protected by cleanup checks. OpenCode launch helpers are available
+as `gwt oc` and `gwt oc-run` when that CLI is installed.
 
 `docker-tty` runs an ephemeral interactive container with the current checkout
 at `/app` and the host user's IDs. Additional wrappers expose containerized Node

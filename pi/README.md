@@ -50,10 +50,28 @@ agent's executable resolver.
 
 ## Subagent worktrees
 
-`extensions/subagent/config.json` configures the worktree setup hook.
-`gwt-worktree-setup.zsh` uses the repository's Git-worktree functions to prepare
-environments and dependencies for subagent checkouts. It requires Zsh, Git and
-`jq` and returns the prepared paths to the subagent extension.
+For `pi-subagents` runs with `worktree: true`, global settings and
+`extensions/subagent/config.json` select the same Zsh setup hook for native Pi
+and Claude/Codex profiles. The allocator remains native; Pi owns creation,
+resume and cleanup. Isolation is opt-in.
+
+`gwt-worktree-setup.zsh` calls the shared `_gwt_setup_env`: it configures
+direnv, links checkout credentials/dependencies and creates worktree-local
+uv/Node installs when appropriate. It removes only a generated pre-link that
+would prevent a local Node install, preserves tracked configuration, and reports
+untracked helper paths separately from the agent's diff. The finite setup budget
+is two minutes. Pets provisions Zsh, Git and `jq` for the hook.
+
+For an interactive Pi CLI in a branch-based sibling worktree:
+
+```sh
+gwt pi feature/example
+gwt pi feature/example main -- --resume
+```
+
+`gwt claude` and `gwt codex` use the same launcher and project environment.
+These CLI worktrees are reusable; delegated worktrees follow the allocator's
+lifecycle. The separate `Agent` extension has its own isolation implementation.
 
 ## Use
 

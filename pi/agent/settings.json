@@ -66,6 +66,8 @@
   "theme": "Monokai Pro (CE)",
   "tuiMode": "regular",
   "subagents": {
+    "worktreeSetupHook": "~/.pi/agent/extensions/subagent/gwt-worktree-setup.zsh",
+    "worktreeSetupHookTimeoutMs": 120000,
     "agentOverrides": {
       "context-builder": {
         "model": ""

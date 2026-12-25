@@ -5,7 +5,7 @@ current shell, editor and application configuration.
 
 ## Run
 
-Use Zsh, Node 20+ and Neovim 0.12+ with built-in `vim.pack`:
+Use Zsh, Git, jq, Node 20+ and Neovim 0.12+ with built-in `vim.pack`:
 
 ```sh
 npm test
@@ -21,17 +21,18 @@ hung processes.
 
 ## Coverage
 
-| Suite                | Current behavior checked                                                                                          |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Syntax               | Zsh configuration/test scripts and compilation of Neovim/Rex/test Lua                                             |
-| `shell.zsh`          | PATH/fpath, mise/uv, system Go, completion, project-local OpenTofu, workspaces and startup cache/profile handling |
-| `shell_helpers.zsh`  | Terminal titles, binary file output, encryption safety, network/disk helpers and fallback prompt                  |
-| `nvim_config.lua`    | Editor setup/reload, leader, formatting defaults, filetypes, tool declarations, Neo-tree and parser/build hooks   |
-| `nvim_lsp.lua`       | Mason tools, completion sources, local server commands, buffer mappings/highlights and formatting controls        |
-| `nvim_rex.lua`       | Pane lifecycle, process failures, split/terminal navigation, clipboard paths and external-edit handling           |
-| `agent_terminal.lua` | Pi/Codex commands and providers, Claude setup and Copilot completion                                              |
-| `providers.lua`      | Dedicated Python host and direct/mise executable resolution                                                       |
-| `weechat.test.mjs`   | Committee command callback and asynchronous JSON response handling                                                |
+| Suite                 | Current behavior checked                                                                                             |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Syntax                | Zsh configuration/test scripts and compilation of Neovim/Rex/test Lua                                                |
+| `shell.zsh`           | PATH/fpath, mise/uv, system Go, completion, project-local OpenTofu, workspaces and startup cache/profile handling    |
+| `shell_helpers.zsh`   | Terminal titles, binary file output, encryption safety, network/disk helpers and fallback prompt                     |
+| `nvim_config.lua`     | Editor setup/reload, leader, formatting defaults, filetypes, tool declarations, Neo-tree and parser/build hooks      |
+| `nvim_lsp.lua`        | Mason tools, completion sources, local server commands, buffer mappings/highlights and formatting controls           |
+| `nvim_rex.lua`        | Pane lifecycle, process failures, split/terminal navigation, clipboard paths and external-edit handling              |
+| `agent_terminal.lua`  | Pi/Codex commands and providers, Claude setup and Copilot completion                                                 |
+| `providers.lua`       | Dedicated Python host and direct/mise executable resolution                                                          |
+| `agent_worktrees.zsh` | Pi/Claude/Codex worktree launchers, shared setup, local dependency installs, synthetic paths and checkout protection |
+| `weechat.test.mjs`    | Committee command callback and asynchronous JSON response handling                                                   |
 
 ## Startup integration
 
