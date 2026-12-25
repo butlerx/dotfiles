@@ -31,16 +31,16 @@ def macos_memory():
     """Return used and total memory in MiB on macOS."""
     total = int(command_output("sysctl", "-n", "hw.memsize").strip())
     output = command_output("vm_stat")
-    page_size = int(re.search(r"page size of (\d+) bytes", output).group(1))
+    page_size_match = re.search(r"page size of (\d+) bytes", output)
+    if page_size_match is None:
+        raise ValueError("vm_stat did not report a page size")
+    page_size = int(page_size_match.group(1))
     pages = {
         match.group(1): int(match.group(2))
         for line in output.splitlines()
         if (match := re.match(r"([^:]+):\s+(\d+)\.", line))
     }
-    used = (
-        pages.get("Pages active", 0)
-        + pages.get("Pages wired down", 0)
-    ) * page_size
+    used = (pages.get("Pages active", 0) + pages.get("Pages wired down", 0)) * page_size
     return used // MIB, total // MIB
 
 
@@ -69,8 +69,10 @@ def memory_usage():
 
 def linux_cpu_percent():
     """Sample aggregate Linux CPU counters over 100 milliseconds."""
+
     def counters():
-        fields = [int(value) for value in open("/proc/stat", encoding="ascii").readline().split()[1:]]
+        with open("/proc/stat", encoding="ascii") as stat:
+            fields = [int(value) for value in stat.readline().split()[1:]]
         return sum(fields), fields[3] + fields[4]
 
     total_before, idle_before = counters()
@@ -84,8 +86,7 @@ def linux_cpu_percent():
 def macos_cpu_percent():
     """Estimate whole-system load from per-process macOS CPU usage."""
     process_total = sum(
-        float(value)
-        for value in command_output("ps", "-A", "-o", "%cpu=").split()
+        float(value) for value in command_output("ps", "-A", "-o", "%cpu=").split()
     )
     return min(100.0, process_total / (os.cpu_count() or 1))
 

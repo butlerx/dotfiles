@@ -6,6 +6,9 @@ weechat/script/plugins.xml.gz
 tmux/resurrect
 tmux/plugins
 
+# Copilot login credentials and live SQLite journal state
+/config/github-copilot/auth.db*
+
 ### DotfilesSh ###
 local-patch
 patched-src

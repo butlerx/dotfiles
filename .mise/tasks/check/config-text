@@ -1,0 +1,22 @@
+#!/usr/bin/env -S zsh -df
+#MISE description="Validate text/INI configs and generated JSON syntax"
+#USAGE flag "--fix" help="Normalize UTF-8/LF/final-newline text (not generated JSON)"
+emulate -L zsh
+setopt err_exit pipe_fail
+root=${MISE_PROJECT_ROOT:-${0:A:h:h:h:h}}
+cd "$root"
+typeset -Ua files
+while IFS= read -r -d '' file; do
+  [[ -f $file ]] || continue
+  case $file in
+  themes/* | powerlevel9k/* | tmux/plugins/* | node_modules/* | pi/agent/skills/* | pi/agent/agents/* | weechat/python/* | weechat/perl/*) continue ;;
+  *.png | *.svg | *.xpm | *.ttf | *.otf | *.spl | *.dat | *.pem | *.lock | package-lock.json | *pack-lock.json) continue ;;
+  vimrc | *.plist | *.lua | *.py | *.md | *.json | *.js | *.mjs | *.css | *.yaml | *.yml | *.toml | *.zsh | *.sh | zshrc | xinitrc | .mise/tasks/*) continue ;;
+  *) files+=("$file") ;;
+  esac
+done < <(git ls-files -z --cached --others --exclude-standard)
+typeset -a args
+args=()
+[[ ${usage_fix:-false} != true ]] || args+=(--fix)
+python3 tests/check_config_text.py "${args[@]}" "${files[@]}" package-lock.json config/nvim/nvim-pack-lock.json
+print "PASS: text/INI validation (${#files} files) and generated JSON syntax"

@@ -3,12 +3,6 @@
   "private": true,
   "type": "module",
   "description": "Toolchain for the shared eslint and prettier configs. ESLint resolves a config's plugins relative to the config file, so they have to live here rather than in a global install.",
-  "scripts": {
-    "test": "zsh -df tests/run.zsh",
-    "test:integration": "zsh -df tests/run.zsh --integration",
-    "lint": "zsh -df tests/lint.zsh",
-    "format": "zsh -df tests/lint.zsh --fix"
-  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.19.5",

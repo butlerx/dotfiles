@@ -144,13 +144,34 @@ import-x. Its dependencies are installed in this repository so the config can
 resolve its plugins. Prettier, Tombi, yamlfmt and Flake8 provide additional
 formatting/lint settings.
 
+[`.mise.toml`](.mise.toml) selects tools/environment and defines single-command
+tasks and test dependencies. Executable [`.mise/tasks/`](.mise/tasks/) files
+organize dedicated suites under `test/unit/`, real startup checks under
+`test/startup/`, and explicit validators under `check/`. Task bodies execute
+suites directly, with shared support in
+[`.mise/lib/tests.zsh`](.mise/lib/tests.zsh). [`prek.toml`](prek.toml) owns
+native hygiene checks and dedicated language-tool hooks. Pets provides remaining
+editor tools and repository npm dependencies.
+
 ```sh
-npm test
-npm run test:integration
-npm run lint
-npm run format
+mise trust .mise.toml
+mise install
+mise run check  # shared hooks, repository lint and parallel unit tests
+mise run test:unit:nvim-config  # run an individual suite
+mise run --jobs 8 test          # set unit-suite concurrency
+mise run test:integration       # units plus optional real startup checks
+mise run format
 ```
 
-The default tests use isolated fixtures. Integration tests load the real Neovim
-configuration; lint/format commands operate on supported owned files. See
-[tests/README.md](tests/README.md) for prerequisites and coverage.
+`mise run hooks` explicitly installs pre-commit and Conventional Commits
+commit-message hooks; installation is not automatic. `mise run lint` selects
+only lint hooks, while `mise run format` selects explicit formatting hooks;
+neither runs startup integration. Shared formatter hooks can fix files. npm
+scripts delegate to the same mise tasks.
+
+`test` depends on separate `test:unit:*` targets, which mise runs in parallel.
+Each suite has isolated fixtures and a deadline. Optional startup modes are
+sequenced to protect shared Neovim provisioning state. `check:config-text` and
+`check:indentation` expose native mise `--fix` flags; lint/format commands
+operate on supported owned files. See [tests/README.md](tests/README.md) for
+prerequisites and coverage.

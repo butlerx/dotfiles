@@ -1,0 +1,6 @@
+#!/usr/bin/env -S zsh -df
+#MISE description="Test real Neovim file startup"
+#MISE depends=["test:startup:empty"]
+root=${MISE_PROJECT_ROOT:-${0:A:h:h:h:h:h}}
+source "$root/.mise/lib/tests.zsh"
+run_startup file

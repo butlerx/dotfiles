@@ -1,0 +1,6 @@
+#!/usr/bin/env -S zsh -df
+#MISE description="Test real Neo-tree buffers startup"
+#MISE depends=["test:startup:file"]
+root=${MISE_PROJECT_ROOT:-${0:A:h:h:h:h:h}}
+source "$root/.mise/lib/tests.zsh"
+run_startup buffers

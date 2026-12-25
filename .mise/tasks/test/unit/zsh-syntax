@@ -1,0 +1,8 @@
+#!/usr/bin/env -S zsh -df
+#MISE description="Check Zsh configuration, tests and task syntax"
+emulate -L zsh
+setopt err_exit
+root=${MISE_PROJECT_ROOT:-${0:A:h:h:h:h:h}}
+cd "$root"
+for file in zshrc zsh.d/*.zsh tests/*.zsh .mise/lib/*.zsh .mise/tasks/**/*(N.); do zsh -n "$file"; done
+print 'PASS: Zsh configuration/test/task syntax'

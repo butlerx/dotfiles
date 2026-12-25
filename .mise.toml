@@ -1,0 +1,59 @@
+[tools]
+node                      = "24.24.0"
+prek                      = "0.5.10"
+# Download release archives directly when the aqua registry is outdated.
+"github:tombi-toml/tombi" = { version = "1.11.2", exe = "tombi" }
+yamlfmt                   = "0.21.0"
+shellcheck                = "0.11.0"
+
+[env]
+_.path = [
+  "{{config_root}}/node_modules/.bin",
+  { path = ["{{env.HOME}}/.local/share/nvim/mason/bin", "{{env.HOME}}/.local/bin"], position = "append" },
+  # Older mise releases prepend fallback paths; preserve the selected Tombi.
+  { path = '{{ tools["github:tombi-toml/tombi"].path }}', tools = true },
+]
+
+[tasks.check]
+description = "Run all pre-commit checks and isolated tests"
+usage       = '''
+flag "-v --verbose" help="Show individual hook output"
+flag "--dry-run" help="List checks without running them"
+flag "--show-diff" help="Show the diff when a hook fails"
+'''
+run         = "prek run --all-files {% if usage.verbose %}--verbose{% endif %} {% if usage.dry_run %}--dry-run{% endif %} {% if usage.show_diff %}--show-diff-on-failure{% endif %}"
+
+[tasks.lint]
+description = "Run only the prek lint group"
+alias       = "format:check"
+usage       = '''
+flag "-v --verbose" help="Show individual hook output"
+flag "--dry-run" help="List checks without running them"
+flag "--show-diff" help="Show the diff when a hook fails"
+'''
+run         = "prek run --all-files --group lint {% if usage.verbose %}--verbose{% endif %} {% if usage.dry_run %}--dry-run{% endif %} {% if usage.show_diff %}--show-diff-on-failure{% endif %}"
+
+[tasks.format]
+description = "Run explicit formatting hooks without startup checks"
+alias       = "f"
+usage       = '''
+flag "-v --verbose" help="Show individual hook output"
+flag "--dry-run" help="List formatters without running them"
+flag "--show-diff" help="Show the diff when a hook changes files"
+'''
+run         = "prek run --all-files --group format --stage manual {% if usage.verbose %}--verbose{% endif %} {% if usage.dry_run %}--dry-run{% endif %} {% if usage.show_diff %}--show-diff-on-failure{% endif %}"
+
+[tasks.hooks]
+description = "Install prek pre-commit and commit-message hooks"
+usage       = 'flag "-f --force" help="Overwrite existing Git hooks (explicit opt-in)"'
+run         = "prek install --install-hooks --hook-type pre-commit --hook-type commit-msg {% if usage.force %}--force{% endif %}"
+
+[tasks.test]
+description = "Run all isolated regression suites in parallel"
+alias       = "t"
+depends     = ["test:unit:*"]
+
+[tasks."test:integration"]
+description = "Run parallel unit suites and the real startup chain"
+alias       = "test-integration"
+depends     = ["test", "test:startup:buffers"]

@@ -1,7 +1,7 @@
 # pets: symlink=~/tombi.toml
 # pets: package=npm:tombi
 
-toml-version = "v1.1.0"
+toml-version = "v1.0.0"
 
 [files]
 exclude = ["**/*.lock"]

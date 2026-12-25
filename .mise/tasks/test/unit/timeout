@@ -1,0 +1,18 @@
+#!/usr/bin/env -S zsh -df
+#MISE description="Verify the portable wall-clock process guard"
+emulate -L zsh
+setopt err_exit pipe_fail
+root=${MISE_PROJECT_ROOT:-${0:A:h:h:h:h:h}}
+source "$root/tests/process.zsh"
+log=$(mktemp)
+trap 'command rm -f -- "$log"' EXIT
+if run_with_timeout 1 zsh -dfc 'while true; do :; done' >"$log" 2>&1; then
+  print -u2 'Timeout guard failed'
+  exit 1
+else
+  [[ $? == 124 ]] || {
+    command cat "$log"
+    print -u2 'Unexpected timeout status'; exit 1
+  }
+fi
+print 'PASS: external wall-clock timeout guard'

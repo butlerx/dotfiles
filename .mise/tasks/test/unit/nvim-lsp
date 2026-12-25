@@ -1,0 +1,5 @@
+#!/usr/bin/env -S zsh -df
+#MISE description="Test Neovim language tooling"
+root=${MISE_PROJECT_ROOT:-${0:A:h:h:h:h:h}}
+source "$root/.mise/lib/tests.zsh"
+run_suite nvim tests/nvim_lsp.lua

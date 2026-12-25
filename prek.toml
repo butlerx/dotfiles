@@ -1,0 +1,284 @@
+# Rust-native hygiene checks, pinned shared hooks and project tool hooks.
+#:schema https://www.schemastore.org/prek.json
+
+default_install_hook_types = ["pre-commit", "commit-msg"]
+default_stages             = ["pre-commit"]
+fail_fast                  = true
+exclude                    = '(?x)^(themes/|powerlevel9k/|tmux/plugins/|node_modules/|pi/agent/(skills|agents)/|weechat/(python|perl)/)|\.(png|svg|xpm|ttf|otf|spl|dat|pem|lock)$|(^|/)(package-lock\.json|[^/]*pack-lock\.json)$'
+
+[[repos]]
+repo  = "builtin"
+hooks = [
+  { id = "trailing-whitespace", groups = ["lint", "format"], stages = ["pre-commit", "manual"] },
+  { id = "end-of-file-fixer", groups = ["lint", "format"], stages = ["pre-commit", "manual"] },
+  # Home Assistant uses application-specific YAML tags; check syntax only.
+  { id = "check-yaml", args = ["--unsafe"], groups = ["lint"] },
+  { id = "check-json", groups = ["lint"] },
+  { id = "check-merge-conflict", groups = ["lint"] },
+  { id = "check-added-large-files", groups = ["lint"] },
+]
+
+[[repos]]
+repo  = "https://github.com/tombi-toml/tombi-pre-commit"
+rev   = "6f428aba5ced98b5a579ff23cab6b39822b4347d"
+hooks = [
+  { id = "tombi-format", groups = ["lint", "format"], stages = ["pre-commit", "manual"] },
+  { id = "tombi-lint", groups = ["lint"] },
+]
+
+[[repos]]
+repo  = "https://github.com/rhysd/actionlint"
+rev   = "914e7df21a07ef503a81201c76d2b11c789d3fca"
+hooks = [{ id = "actionlint", groups = ["lint"] }]
+
+[[repos]]
+repo  = "https://github.com/google/yamlfmt"
+rev   = "21ca5323a9c87ee37a434e0ca908efc0a89daa07"
+hooks = [{ id = "yamlfmt", groups = ["lint", "format"], stages = ["pre-commit", "manual"] }]
+
+[[repos]]
+repo  = "https://github.com/zizmorcore/zizmor-pre-commit"
+rev   = "067260dc5fe6ea86b7551bfd6f8b3ba4e6c93129"
+hooks = [{ id = "zizmor", pass_filenames = false, args = ["--no-progress", ".github"], groups = ["lint"] }]
+
+[[repos]]
+repo  = "https://github.com/compilerla/conventional-pre-commit"
+rev   = "91ab4bf57e58b32adf1a122681f6ebe164d081c8"
+hooks = [{ id = "conventional-pre-commit", stages = ["commit-msg"] }]
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id       = "prettier"
+name     = "Prettier formatting check"
+entry    = "mise exec -- prettier --config prettierrc.mjs --check"
+language = "system"
+files    = '\.(js|mjs|json|css|md)$'
+groups   = ["lint"]
+
+[[repos.hooks]]
+id       = "eslint"
+name     = "ESLint"
+entry    = "mise exec -- eslint"
+language = "system"
+files    = '\.(js|mjs)$'
+groups   = ["lint"]
+
+[[repos.hooks]]
+id             = "typescript"
+name           = "Shared JavaScript config types"
+entry          = "mise exec -- tsc --allowJs --checkJs --noEmit --module nodenext --target ES2022 --skipLibCheck --types node eslint.config.mjs prettierrc.mjs"
+language       = "system"
+files          = '^(eslint\.config\.mjs|prettierrc\.mjs|package\.json)$'
+pass_filenames = false
+groups         = ["lint"]
+
+[[repos.hooks]]
+id       = "stylelint"
+name     = "CSS stylelint"
+entry    = "mise exec -- stylelint --config .stylelintrc.json"
+language = "system"
+types    = ["css"]
+groups   = ["lint"]
+
+[[repos.hooks]]
+id       = "markdownlint"
+name     = "Markdownlint"
+entry    = "mise exec -- markdownlint --config .markdownlint.json"
+language = "system"
+types    = ["markdown"]
+groups   = ["lint"]
+
+[[repos.hooks]]
+id       = "stylua"
+name     = "StyLua formatting check"
+entry    = "mise exec -- stylua --config-path config/nvim/.stylua.toml --syntax LuaJit --check"
+language = "system"
+types    = ["lua"]
+groups   = ["lint"]
+
+[[repos.hooks]]
+id             = "selene-nvim"
+name           = "Neovim and test Lua lint"
+entry          = "mise exec -C config/nvim -- selene . ../../tests"
+language       = "system"
+files          = '^(config/nvim/|tests/).*\.lua$'
+pass_filenames = false
+groups         = ["lint"]
+
+[[repos.hooks]]
+id             = "selene-rex"
+name           = "Rex Lua lint"
+entry          = "mise exec -C config/rex -- selene ."
+language       = "system"
+files          = '^config/rex/.*\.lua$'
+pass_filenames = false
+groups         = ["lint"]
+
+[[repos.hooks]]
+id             = "zsh-syntax"
+name           = "Zsh syntax"
+entry          = "mise exec -- zsh -n"
+language       = "system"
+files          = '(^zshrc$|\.zsh$|^\.mise/tasks/)'
+pass_filenames = 1
+groups         = ["lint"]
+
+[[repos.hooks]]
+id       = "shfmt-zsh"
+name     = "Zsh formatting check"
+entry    = "mise exec -- shfmt -ln zsh -i 2 -d"
+language = "system"
+files    = '(^zshrc$|\.zsh$|^\.mise/tasks/)'
+groups   = ["lint"]
+
+[[repos.hooks]]
+id       = "shfmt-shell"
+name     = "Shell formatting check"
+entry    = "mise exec -- shfmt -i 2 -d"
+language = "system"
+files    = '(\.sh$|^xinitrc$)'
+groups   = ["lint"]
+
+[[repos.hooks]]
+id       = "shellcheck"
+name     = "ShellCheck"
+entry    = "mise exec -- shellcheck"
+language = "system"
+files    = '(\.sh$|^xinitrc$)'
+groups   = ["lint"]
+
+[[repos.hooks]]
+id       = "ruff-check"
+name     = "Python Ruff lint"
+entry    = "mise exec -- ruff check"
+language = "system"
+types    = ["python"]
+groups   = ["lint"]
+
+[[repos.hooks]]
+id       = "ruff-format"
+name     = "Python formatting check"
+entry    = "mise exec -- ruff format --check"
+language = "system"
+types    = ["python"]
+groups   = ["lint"]
+
+[[repos.hooks]]
+id       = "ty"
+name     = "Python types (ty)"
+entry    = "mise exec -- ty check"
+language = "system"
+types    = ["python"]
+groups   = ["lint"]
+
+[[repos.hooks]]
+id       = "vint"
+name     = "Vimscript lint"
+entry    = "mise exec -- vint -s"
+language = "system"
+files    = "^vimrc$"
+groups   = ["lint"]
+
+[[repos.hooks]]
+id             = "config-text"
+name           = "Text/INI configuration and generated JSON syntax"
+entry          = "mise run check:config-text"
+language       = "system"
+pass_filenames = false
+always_run     = true
+groups         = ["lint"]
+
+[[repos.hooks]]
+id             = "native-indent"
+name           = "Vimscript/XML indentation"
+entry          = "mise run check:indentation"
+language       = "system"
+files          = '(^vimrc$|\.plist$)'
+pass_filenames = false
+groups         = ["lint"]
+
+[[repos.hooks]]
+id             = "tests"
+name           = "Isolated configuration tests"
+entry          = "mise run test"
+language       = "system"
+pass_filenames = false
+always_run     = true
+groups         = ["tests"]
+
+[[repos.hooks]]
+id             = "tests-integration"
+name           = "Real Neovim startup integration"
+entry          = "mise run test:integration"
+language       = "system"
+pass_filenames = false
+always_run     = true
+stages         = ["manual"]
+groups         = ["integration"]
+
+[[repos.hooks]]
+id       = "prettier-write"
+name     = "Format with Prettier"
+entry    = "mise exec -- prettier --config prettierrc.mjs --write"
+language = "system"
+files    = '\.(js|mjs|json|css|md)$'
+stages   = ["manual"]
+groups   = ["format"]
+
+[[repos.hooks]]
+id       = "stylua-write"
+name     = "Format Lua"
+entry    = "mise exec -- stylua --config-path config/nvim/.stylua.toml --syntax LuaJit"
+language = "system"
+types    = ["lua"]
+stages   = ["manual"]
+groups   = ["format"]
+
+[[repos.hooks]]
+id       = "shfmt-zsh-write"
+name     = "Format Zsh"
+entry    = "mise exec -- shfmt -ln zsh -i 2 -w"
+language = "system"
+files    = '(^zshrc$|\.zsh$|^\.mise/tasks/)'
+stages   = ["manual"]
+groups   = ["format"]
+
+[[repos.hooks]]
+id       = "shfmt-shell-write"
+name     = "Format shell scripts"
+entry    = "mise exec -- shfmt -i 2 -w"
+language = "system"
+files    = '(\.sh$|^xinitrc$)'
+stages   = ["manual"]
+groups   = ["format"]
+
+[[repos.hooks]]
+id       = "ruff-write"
+name     = "Format Python"
+entry    = "mise exec -- ruff format"
+language = "system"
+types    = ["python"]
+stages   = ["manual"]
+groups   = ["format"]
+
+[[repos.hooks]]
+id             = "config-text-write"
+name           = "Normalize text configuration"
+entry          = "mise run check:config-text --fix"
+language       = "system"
+pass_filenames = false
+always_run     = true
+stages         = ["manual"]
+groups         = ["format"]
+
+[[repos.hooks]]
+id             = "native-indent-write"
+name           = "Format Vimscript/XML indentation"
+entry          = "mise run check:indentation --fix"
+language       = "system"
+files          = '(^vimrc$|\.plist$)'
+pass_filenames = false
+stages         = ["manual"]
+groups         = ["format"]

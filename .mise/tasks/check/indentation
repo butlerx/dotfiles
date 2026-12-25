@@ -1,0 +1,25 @@
+#!/usr/bin/env -S zsh -df
+#MISE description="Check Vimscript and XML plist indentation"
+#USAGE flag "--fix" help="Apply Neovim indentation to Vimscript/XML"
+emulate -L zsh
+setopt err_exit pipe_fail
+root=${MISE_PROJECT_ROOT:-${0:A:h:h:h:h}}
+cd "$root"
+sandbox=$(mktemp -d)
+trap 'command rm -rf -- "$sandbox"' EXIT
+typeset -a files
+files=(vimrc)
+while IFS= read -r -d '' file; do
+  [[ -f $file ]] || continue
+  case $file in themes/* | powerlevel9k/* | node_modules/* | pi/agent/skills/* | pi/agent/agents/*) continue ;; esac
+  files+=("$file")
+done < <(git ls-files -z --cached --others --exclude-standard -- '*.plist')
+for file in "${files[@]}"; do
+  type=vim
+  [[ $file != *.plist ]] || type=xml
+  output="$sandbox/${file:t}"
+  env DOTFILES_FORMAT_FILE="$root/$file" DOTFILES_FORMAT_TYPE="$type" \
+    DOTFILES_FORMAT_OUTPUT="$output" nvim --headless -u NONE -l tests/format_native.lua
+  if [[ ${usage_fix:-false} == true ]]; then command cp "$output" "$file"; else command cmp -s "$file" "$output"; fi
+  print "PASS: $type indentation: $file"
+done
