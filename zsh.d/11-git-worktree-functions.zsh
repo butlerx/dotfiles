@@ -15,8 +15,7 @@
 #   run <branch> <cmd...>   Run a command in a worktree
 #   agent <branch> [base]   Get/create worktree path (for any agent/script)
 #   clean                   Remove worktrees with merged branches
-#   oc <branch> [base]      Open OpenCode TUI in a worktree
-#   oc-run <branch> <msg>   Run headless OpenCode task in a worktree
+#   pi/claude/codex <branch> [base] [-- args...]  Launch an agent in a worktree
 # -------------------------------------------------------------------
 
 # Git lists the main checkout first. NUL records preserve spaces in its path.
@@ -501,19 +500,18 @@ _gwt_run() {
 # gwt agent <branch> [base-branch]
 # Idempotent plumbing command for scripting and AI agents.
 # Creates a worktree if it doesn't exist, prints the absolute path.
-# Works with any agent (OpenCode, Claude Code, Codex, Aider, etc.)
-# or any script that needs an isolated worktree path.
+# Works with any agent or script that needs an isolated worktree path.
 #
 # Examples:
-#   opencode "$(gwt agent feature/auth)"
-#   claude --dir "$(gwt agent feature/auth)"
-#   codex --dir "$(gwt agent feature/auth)"
+#   gwt agent feature/auth
+#   (cd "$(gwt agent feature/auth)" && pi)
+#   (cd "$(gwt agent feature/auth)" && codex)
 # -------------------------------------------------------------------
 _gwt_agent() {
   if [[ $# -lt 1 ]]; then
     echo "Usage: gwt agent <branch> [base-branch]" >&2
     echo "  Creates (or locates) a worktree and prints its path" >&2
-    echo "  Use with any agent or script: claude --dir \"\$(gwt agent my-branch)\"" >&2
+    echo "  Use with any agent or script: (cd \"\$(gwt agent my-branch)\" && pi)" >&2
     return 1
   fi
 
@@ -664,63 +662,6 @@ _gwt_agent_cli() {
   (cd "$wt_path" && command "${launch[@]}")
 }
 
-# gwt oc <branch> [base-branch]
-# Open OpenCode TUI in a worktree. Creates the worktree if needed.
-# Runs direnv allow before launching.
-# -------------------------------------------------------------------
-_gwt_oc() {
-  if [[ $# -lt 1 ]]; then
-    echo "Usage: gwt oc <branch> [base-branch]" >&2
-    echo "  Opens OpenCode TUI in the worktree for <branch>" >&2
-    return 1
-  fi
-
-  local wt_path
-  wt_path=$(_gwt_agent "$1" "${2:-}") || return 1
-
-  _gwt_direnv_allow "$wt_path"
-  echo "Opening OpenCode in: $wt_path ($1)"
-  opencode "$wt_path"
-}
-
-# -------------------------------------------------------------------
-# gwt oc-run <branch> <message...>
-# Run a headless OpenCode task in a worktree.
-# Creates the worktree if needed. Runs in the background.
-# Great for dispatching agent work while you keep coding.
-#
-# Examples:
-#   gwt oc-run feature/auth "implement JWT refresh token rotation"
-#   gwt oc-run fix/typos "fix all typos in src/components"
-# -------------------------------------------------------------------
-_gwt_oc_run() {
-  if [[ $# -lt 2 ]]; then
-    echo "Usage: gwt oc-run <branch> <message...>" >&2
-    echo "  Example: gwt oc-run feature/auth \"implement JWT auth\"" >&2
-    return 1
-  fi
-
-  local branch="$1"
-  shift
-  local message="$*"
-
-  local wt_path
-  wt_path=$(_gwt_agent "$branch") || return 1
-
-  echo "Dispatching OpenCode agent in: $wt_path ($branch)"
-  echo "  Task: $message"
-  echo "  Logs: $wt_path/.opencode-run.log"
-
-  # Run in background, capture output to log
-  nohup opencode run --dir "$wt_path" "$message" >"${wt_path}/.opencode-run.log" 2>&1 &
-  local pid=$!
-
-  echo "  PID:  $pid"
-  echo ""
-  echo "Check progress: tail -f $wt_path/.opencode-run.log"
-  echo "Check result:   gwt run $branch git diff"
-}
-
 # -------------------------------------------------------------------
 # gwt status
 # Show git status for all worktrees at a glance.
@@ -783,8 +724,6 @@ gwt() {
   agent) _gwt_agent "$@" ;;
   pi | claude | codex) _gwt_agent_cli "$cmd" "$@" ;;
   clean) _gwt_clean "$@" ;;
-  oc) _gwt_oc "$@" ;;
-  oc-run) _gwt_oc_run "$@" ;;
   help | --help | -h)
     echo "Usage: gwt <command> [args...]"
     echo ""
@@ -798,8 +737,6 @@ gwt() {
     echo "  agent <branch> [base]   Get/create worktree path (for any agent/script)"
     echo "  pi/claude/codex <branch> [base] [-- args...]  Launch an agent in a worktree"
     echo "  clean                   Remove worktrees with merged branches"
-    echo "  oc <branch> [base]      Open OpenCode TUI in a worktree"
-    echo "  oc-run <branch> <msg>   Run headless OpenCode task in a worktree"
     echo "  help                    Show this help"
     ;;
   *)
@@ -854,8 +791,6 @@ _gwt() {
     'claude:Launch Claude Code in a worktree'
     'codex:Launch Codex in a worktree'
     'clean:Remove worktrees with merged branches'
-    'oc:Open OpenCode TUI in a worktree'
-    'oc-run:Run headless OpenCode task in a worktree'
     'help:Show help'
   )
 
@@ -877,7 +812,7 @@ _gwt() {
       _gwt_branches
     fi
     ;;
-  oc | pi | claude | codex)
+  pi | claude | codex)
     if ((CURRENT == 3)); then
       # Complete existing worktrees first, then branches
       _alternative \
@@ -885,13 +820,6 @@ _gwt() {
         'branches:git branch:_gwt_branches'
     elif ((CURRENT == 4)); then
       _gwt_branches
-    fi
-    ;;
-  oc-run)
-    if ((CURRENT == 3)); then
-      _alternative \
-        'worktrees:existing worktree:_gwt_worktree_names' \
-        'branches:git branch:_gwt_branches'
     fi
     ;;
   esac

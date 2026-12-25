@@ -22,7 +22,7 @@ typeset -Ua lua pretty json js css markdown toml zsh shell python native custom
 while IFS= read -r -d '' file; do
   [[ -f $file ]] || continue
   case $file in
-  themes/* | powerlevel9k/* | tmux/plugins/* | node_modules/* | pi/agent/skills/* | pi/agent/agents/* | config/opencode/skills/* | weechat/python/* | weechat/perl/*) continue ;;
+  themes/* | powerlevel9k/* | tmux/plugins/* | node_modules/* | pi/agent/skills/* | pi/agent/agents/* | weechat/python/* | weechat/perl/*) continue ;;
   *.png | *.svg | *.xpm | *.ttf | *.otf | *.spl | *.dat | *.pem | *.lock | package-lock.json | *pack-lock.json) continue ;;
   *.lua) lua+=("$file") ;;
   *.py) python+=("$file") ;;
