@@ -7,5 +7,12 @@
 base: lua51
 name: vim
 globals:
+  # LuaJIT's assert message is optional; default Lua51 metadata requires one.
+  # Keep genuine arity checks without rejecting normal assert(condition) tests.
+  assert:
+    args:
+      - type: any
+      - type: any
+        required: false
   vim:
     any: true

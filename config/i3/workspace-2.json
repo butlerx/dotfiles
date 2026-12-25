@@ -19,9 +19,7 @@
       "marks": [],
       "name": "Mozilla Firefox",
       "percent": 1,
-      "swallows": [
-        {}
-      ],
+      "swallows": [{}],
       "type": "con"
     }
   ]

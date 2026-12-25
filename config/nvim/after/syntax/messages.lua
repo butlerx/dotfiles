@@ -3,6 +3,6 @@
 
 -- The highlighting for errors in syslog/messages files is more often annoying
 -- than useful, so just turn it off.
-_G["vim"].cmd [[
+_G["vim"].cmd([[
 syntax clear messagesError
-]]
+]])

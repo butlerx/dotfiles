@@ -4,6 +4,6 @@ if vim.b.did_ftplugin then
 end
 
 -- Set comment formats
-vim.opt_local.comments = ':#'
-vim.cmd('setlocal formatoptions+=or')
-vim.b.undo_ftplugin = 'setlocal comments< formatoptions<'
+vim.opt_local.comments = ":#"
+vim.cmd("setlocal formatoptions+=or")
+vim.b.undo_ftplugin = "setlocal comments< formatoptions<"

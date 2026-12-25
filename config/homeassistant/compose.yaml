@@ -1,7 +1,9 @@
 # pets: destfile=~/.config/homeassistant/compose.yaml
 # pets: when=os:linux
 # pets: when=hostname:artemis
+# yamllint disable rule:line-length
 # pets: post=docker compose -f /home/butlerx/.config/homeassistant/compose.yaml up -d
+# yamllint enable rule:line-length
 
 # Home Assistant on artemis. Host networking is required for HomeKit
 # (mDNS discovery + HAP pairing) and for discovering LAN devices.
@@ -15,7 +17,7 @@ services:
     restart: unless-stopped
     network_mode: host
     cap_add:
-      - NET_ADMIN  # Bluetooth adapter management
+      - NET_ADMIN # Bluetooth adapter management
       - NET_RAW
     environment:
       TZ: Europe/Dublin

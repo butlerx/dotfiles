@@ -4,11 +4,17 @@ version = 1
 submodules = true
 
 [[generated]]
-kind = "completion"
-shell = "zsh"
+kind   = "completion"
+shell  = "zsh"
 target = "zsh-completions/_pets"
 
 [[package_sets]]
-manager = "npm"
+manager  = "npm"
 manifest = "package.json"
 lockfile = "package-lock.json"
+
+[[python_environments]]
+path     = "$XDG_DATA_HOME/nvim/python-provider"
+python   = "3.12"
+packages = ["pynvim"]
+default  = true

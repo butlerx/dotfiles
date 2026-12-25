@@ -13,17 +13,17 @@ end
 
 -- Flag as loaded
 vim.b.did_ftplugin_perl_version_bump = 1
-vim.b.undo_ftplugin = (vim.b.undo_ftplugin or '') .. '|unlet b:did_ftplugin_perl_version_bump'
+vim.b.undo_ftplugin = (vim.b.undo_ftplugin or "") .. "|unlet b:did_ftplugin_perl_version_bump"
 
 -- Bump version numbers
-vim.keymap.set('n', '<Plug>(PerlVersionBumpMajor)', function()
-  require('autoload.perl.version.bump').major()
+vim.keymap.set("n", "<Plug>(PerlVersionBumpMajor)", function()
+  require("autoload.perl.version.bump").major()
 end, { buffer = true, silent = true })
 
-vim.keymap.set('n', '<Plug>(PerlVersionBumpMinor)', function()
-  require('autoload.perl.version.bump').minor()
+vim.keymap.set("n", "<Plug>(PerlVersionBumpMinor)", function()
+  require("autoload.perl.version.bump").minor()
 end, { buffer = true, silent = true })
 
-vim.b.undo_ftplugin = (vim.b.undo_ftplugin or '')
-  .. '|nunmap <buffer> <Plug>(PerlVersionBumpMajor)'
-  .. '|nunmap <buffer> <Plug>(PerlVersionBumpMinor)'
+vim.b.undo_ftplugin = (vim.b.undo_ftplugin or "")
+  .. "|nunmap <buffer> <Plug>(PerlVersionBumpMajor)"
+  .. "|nunmap <buffer> <Plug>(PerlVersionBumpMinor)"

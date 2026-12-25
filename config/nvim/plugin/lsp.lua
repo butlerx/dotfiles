@@ -1,4 +1,4 @@
-local map = require("utils").map
+local utils = require("utils")
 local cmp = require("cmp")
 local project = require("project")
 
@@ -15,6 +15,10 @@ vim.api.nvim_create_autocmd("LspAttach", {
   callback = function(ev)
     local bufnr = ev.buf
     local client = vim.lsp.get_client_by_id(ev.data.client_id)
+    local function map(spec)
+      spec.buffer = bufnr
+      utils.map(spec)
+    end
 
     vim.bo[bufnr].omnifunc = "v:lua.vim.lsp.omnifunc"
 
@@ -23,7 +27,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
     map({ "n", "gd", "<cmd>lua vim.lsp.buf.definition()<CR>" })
     map({ "n", "K", "<cmd>lua vim.lsp.buf.hover()<CR>" })
     map({ "n", "gi", "<cmd>lua vim.lsp.buf.implementation()<CR>" })
-    map({ "n", "<C-k>", "<cmd>lua vim.lsp.buf.signature_help()<CR>" })
+    map({ "n", "<space>k", "<cmd>lua vim.lsp.buf.signature_help()<CR>" }) -- Keep Ctrl+K pane navigation.
     map({ "n", "<space>wa", "<cmd>lua vim.lsp.buf.add_workspace_folder()<CR>" })
     map({ "n", "<space>wr", "<cmd>lua vim.lsp.buf.remove_workspace_folder()<CR>" })
     map({
@@ -57,7 +61,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
     -- Set autocommands conditional on server_capabilities
     if client and client.server_capabilities.documentHighlightProvider then
-      local group = vim.api.nvim_create_augroup("lsp_document_highlight", { clear = true })
+      local group = vim.api.nvim_create_augroup("lsp_document_highlight", { clear = false })
+      vim.api.nvim_clear_autocmds({ group = group, buffer = bufnr })
       vim.api.nvim_create_autocmd("CursorHold", {
         group = group,
         buffer = bufnr,
@@ -77,6 +82,12 @@ vim.api.nvim_create_autocmd("LspAttach", {
 })
 
 require("mason").setup({
+  pip = {
+    upgrade_pip = true,
+    -- Legacy vim-vint imports pkg_resources but does not declare setuptools.
+    -- Keep it in Mason's isolated Python environments, below the removal in 81.
+    install_args = { "setuptools<81" },
+  },
   ui = {
     icons = {
       package_installed = "✓",
@@ -84,14 +95,11 @@ require("mason").setup({
       package_uninstalled = "✗",
     },
   },
-  pip = {
-    upgrade_pip = true,
-  },
 })
 
 require("mason-lspconfig").setup({
   automatic_enable = {
-    exclude = { "rust_analyzer" }, -- Managed by rustaceanvim
+    exclude = { "rust_analyzer", "pyright" }, -- rustaceanvim owns Rust; ty replaces legacy Pyright.
   },
 })
 
@@ -187,6 +195,7 @@ require("mason-tool-installer").setup({
     "dockerfile-language-server",
     "editorconfig-checker",
     "eslint-lsp",
+    "fixjson",
     "gofumpt",
     "golangci-lint",
     "golines",
@@ -361,7 +370,7 @@ require("conform").setup({
     },
     tombi = { command = exe("tombi"), cwd = root_of({ "tombi.toml", "pyproject.toml" }) },
     terraform_fmt = {
-      command = exe("terraform"),
+      command = exe("tofu"),
       cwd = root_of({ ".terraform.lock.hcl", ".terraform-version", ".terraform" }),
     },
   },
@@ -381,8 +390,17 @@ require("conform").setup({
     go = { "gofumpt", "goimports" },
     markdown = { "prettier" },
     yaml = { "yamlfmt", "prettier" },
+    ["yaml.docker-compose"] = { "yamlfmt", "prettier" },
+    ["yaml.gitlab"] = { "yamlfmt", "prettier" },
+    ["yaml.helm-values"] = { "yamlfmt", "prettier" },
     ansible = { "prettier" },
-    terraform = { "terraform_fmt", "trim_newlines", "trim_whitespace" },
+    terraform = function(bufnr)
+      -- OpenTofu is project-local/optional, not a required global dependency.
+      if require("conform").get_formatter_info("terraform_fmt", bufnr).available then
+        return { "terraform_fmt", "trim_newlines", "trim_whitespace" }
+      end
+      return { "trim_newlines", "trim_whitespace" }
+    end,
     toml = { "tombi" },
     ["*"] = { "trim_newlines", "trim_whitespace" },
   },

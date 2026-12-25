@@ -13,34 +13,32 @@ p10k_config() {
 
   # Prompt layout — left has the most important segments, right auto-hides when input reaches it.
   typeset -g POWERLEVEL9K_LEFT_PROMPT_ELEMENTS=(
-    os_icon                 # os identifier
-    context                 # user@hostname
-    gwt_worktree            # git worktree indicator (before dir — replaces repo path)
-    dir                     # current directory (subdir only when in worktree)
-    prompt_char             # prompt symbol
+    os_icon      # os identifier
+    context      # user@hostname
+    gwt_worktree # git worktree indicator (before dir — replaces repo path)
+    dir          # current directory (subdir only when in worktree)
+    prompt_char  # prompt symbol
   )
 
   typeset -g POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS=(
-    status                  # exit code of the last command
-    command_execution_time  # duration of the last command
-    vcs                     # git status
-    background_jobs         # presence of background jobs
-    direnv                  # direnv status (https://direnv.net/)
-    mise                    # mise tool versions (https://mise.jdx.dev/)
-    virtualenv              # python virtual environment (https://docs.python.org/3/library/venv.html)
-    pyenv                   # python environment (https://github.com/pyenv/pyenv)
-    nvm                     # node.js version from nvm (https://github.com/nvm-sh/nvm)
-    node_version            # node.js version
-    go_version              # go version (https://golang.org)
-    rust_version            # rustc version (https://www.rust-lang.org)
-    kubecontext             # current kubernetes context (https://kubernetes.io/)
-    terraform               # terraform workspace (https://www.terraform.io)
-    aws                     # aws profile (https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-profiles.html)
-    vim_shell               # vim shell indicator (:sh)
-    vpn_ip                  # virtual private network indicator
+    status                 # exit code of the last command
+    command_execution_time # duration of the last command
+    vcs                    # git status
+    background_jobs        # presence of background jobs
+    direnv                 # direnv status (https://direnv.net/)
+    mise                   # mise tool versions (https://mise.jdx.dev/)
+    virtualenv             # python virtual environment (https://docs.python.org/3/library/venv.html)
+    node_version           # node.js version
+    go_version             # go version (https://golang.org)
+    rust_version           # rustc version (https://www.rust-lang.org)
+    kubecontext            # current kubernetes context (https://kubernetes.io/)
+    tofu                   # OpenTofu workspace (https://opentofu.org/)
+    aws                    # aws profile (https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-profiles.html)
+    vim_shell              # vim shell indicator (:sh)
+    vpn_ip                 # virtual private network indicator
   )
 
-  if (( $+commands[playerctl] )); then
+  if (($+commands[playerctl])); then
     POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS+=(custom_playerctl_status)
   fi
 
@@ -144,10 +142,10 @@ p10k_config() {
   # Classes get _NOT_WRITABLE / _NON_EXISTENT suffixes automatically (SHOW_WRITABLE=v3).
   # Styling per class: POWERLEVEL9K_DIR_{CLASS}_FOREGROUND, etc.
   typeset -g POWERLEVEL9K_DIR_CLASSES=(
-    '*.worktrees/*'                                  WORKTREE '🚀'
-    '~/projects/(ihs|cloudsmith-io|evervault)(/*)#'  WORK     '🚀'
-    '~(/*)#'                                         HOME     '⌂'
-    '*'                                              DEFAULT  '')
+    '*.worktrees/*' WORKTREE '🚀'
+    '~/projects/(ihs|cloudsmith-io|evervault)(/*)#' WORK '🚀'
+    '~(/*)#' HOME '⌂'
+    '*' DEFAULT '')
   # In worktrees, show only the subdirectory within the worktree root.
   # At worktree root: dir segment is suppressed (gwt_worktree segment has full context).
   # In a subdir: shows the relative path within the worktree.
@@ -174,19 +172,19 @@ p10k_config() {
       return
     fi
 
-    if (( $1 )); then
+    if (($1)); then
       # Styling for up-to-date Git status.
-      local       meta='%f'      # default foreground
-      local      clean='%76F'    # green
-      local   modified='%178F'   # yellow
-      local  untracked='%39F'    # blue
-      local conflicted='%196F'   # red
+      local meta='%f'          # default foreground
+      local clean='%76F'       # green
+      local modified='%178F'   # yellow
+      local untracked='%39F'   # blue
+      local conflicted='%196F' # red
     else
       # Styling for incomplete/stale Git status.
-      local       meta='%244F'   # grey
-      local      clean='%244F'
-      local   modified='%244F'
-      local  untracked='%244F'
+      local meta='%244F' # grey
+      local clean='%244F'
+      local modified='%244F'
+      local untracked='%244F'
       local conflicted='%244F'
     fi
 
@@ -195,14 +193,14 @@ p10k_config() {
     if [[ -n $VCS_STATUS_LOCAL_BRANCH ]]; then
       local branch=${(V)VCS_STATUS_LOCAL_BRANCH}
       # Truncate branch names longer than 32 chars: first 12 … last 12.
-      (( $#branch > 32 )) && branch[13,-13]="…"
+      (($#branch > 32)) && branch[13,-13]="…"
       res+="${clean}${(g::)POWERLEVEL9K_VCS_BRANCH_ICON}${branch//\%/%%}"
     fi
 
     # Show tag only when not on a branch.
     if [[ -n $VCS_STATUS_TAG && -z $VCS_STATUS_LOCAL_BRANCH ]]; then
       local tag=${(V)VCS_STATUS_TAG}
-      (( $#tag > 32 )) && tag[13,-13]="…"
+      (($#tag > 32)) && tag[13,-13]="…"
       res+="${meta}#${clean}${tag//\%/%%}"
     fi
 
@@ -221,26 +219,26 @@ p10k_config() {
     fi
 
     # ⇣42 behind remote, ⇡42 ahead of remote.
-    (( VCS_STATUS_COMMITS_BEHIND )) && res+=" ${clean}⇣${VCS_STATUS_COMMITS_BEHIND}"
-    (( VCS_STATUS_COMMITS_AHEAD && !VCS_STATUS_COMMITS_BEHIND )) && res+=" "
-    (( VCS_STATUS_COMMITS_AHEAD  )) && res+="${clean}⇡${VCS_STATUS_COMMITS_AHEAD}"
+    ((VCS_STATUS_COMMITS_BEHIND)) && res+=" ${clean}⇣${VCS_STATUS_COMMITS_BEHIND}"
+    ((VCS_STATUS_COMMITS_AHEAD && ! VCS_STATUS_COMMITS_BEHIND)) && res+=" "
+    ((VCS_STATUS_COMMITS_AHEAD)) && res+="${clean}⇡${VCS_STATUS_COMMITS_AHEAD}"
     # ⇠42 behind push remote, ⇢42 ahead of push remote. Skipped when the push
     # remote is the upstream remote, since the counts would just repeat ⇣/⇡.
     if [[ $VCS_STATUS_PUSH_REMOTE_NAME != $VCS_STATUS_REMOTE_NAME ]]; then
-      (( VCS_STATUS_PUSH_COMMITS_BEHIND )) && res+=" ${clean}⇠${VCS_STATUS_PUSH_COMMITS_BEHIND}"
-      (( VCS_STATUS_PUSH_COMMITS_AHEAD && !VCS_STATUS_PUSH_COMMITS_BEHIND )) && res+=" "
-      (( VCS_STATUS_PUSH_COMMITS_AHEAD  )) && res+="${clean}⇢${VCS_STATUS_PUSH_COMMITS_AHEAD}"
+      ((VCS_STATUS_PUSH_COMMITS_BEHIND)) && res+=" ${clean}⇠${VCS_STATUS_PUSH_COMMITS_BEHIND}"
+      ((VCS_STATUS_PUSH_COMMITS_AHEAD && ! VCS_STATUS_PUSH_COMMITS_BEHIND)) && res+=" "
+      ((VCS_STATUS_PUSH_COMMITS_AHEAD)) && res+="${clean}⇢${VCS_STATUS_PUSH_COMMITS_AHEAD}"
     fi
     # *42 stashes, ~42 merge conflicts, +42 staged, !42 unstaged, ?42 untracked.
-    (( VCS_STATUS_STASHES        )) && res+=" ${clean}*${VCS_STATUS_STASHES}"
-    [[ -n $VCS_STATUS_ACTION     ]] && res+=" ${conflicted}${VCS_STATUS_ACTION}"
-    (( VCS_STATUS_NUM_CONFLICTED )) && res+=" ${conflicted}~${VCS_STATUS_NUM_CONFLICTED}"
-    (( VCS_STATUS_NUM_STAGED     )) && res+=" ${modified}+${VCS_STATUS_NUM_STAGED}"
-    (( VCS_STATUS_NUM_UNSTAGED   )) && res+=" ${modified}!${VCS_STATUS_NUM_UNSTAGED}"
-    (( VCS_STATUS_NUM_UNTRACKED  )) && res+=" ${untracked}${(g::)POWERLEVEL9K_VCS_UNTRACKED_ICON}${VCS_STATUS_NUM_UNTRACKED}"
+    ((VCS_STATUS_STASHES)) && res+=" ${clean}*${VCS_STATUS_STASHES}"
+    [[ -n $VCS_STATUS_ACTION ]] && res+=" ${conflicted}${VCS_STATUS_ACTION}"
+    ((VCS_STATUS_NUM_CONFLICTED)) && res+=" ${conflicted}~${VCS_STATUS_NUM_CONFLICTED}"
+    ((VCS_STATUS_NUM_STAGED)) && res+=" ${modified}+${VCS_STATUS_NUM_STAGED}"
+    ((VCS_STATUS_NUM_UNSTAGED)) && res+=" ${modified}!${VCS_STATUS_NUM_UNSTAGED}"
+    ((VCS_STATUS_NUM_UNTRACKED)) && res+=" ${untracked}${(g::)POWERLEVEL9K_VCS_UNTRACKED_ICON}${VCS_STATUS_NUM_UNTRACKED}"
     # "─" if the number of unstaged files is unknown (due to MAX_INDEX_SIZE_DIRTY
     # or bash.showDirtyState=false). Staged/untracked counts may also be unknown.
-    (( VCS_STATUS_HAS_UNSTAGED == -1 )) && res+=" ${modified}─"
+    ((VCS_STATUS_HAS_UNSTAGED == -1)) && res+=" ${modified}─"
 
     typeset -g my_git_format=$res
   }
@@ -308,9 +306,9 @@ p10k_config() {
   typeset -g POWERLEVEL9K_BACKGROUND_JOBS_FOREGROUND=70
 
   ##################################[ context: user@hostname ]##################################
-  typeset -g POWERLEVEL9K_CONTEXT_ROOT_FOREGROUND=178       # running as root
-  typeset -g POWERLEVEL9K_CONTEXT_{REMOTE,REMOTE_SUDO}_FOREGROUND=180  # SSH
-  typeset -g POWERLEVEL9K_CONTEXT_FOREGROUND=180             # default (local, no root)
+  typeset -g POWERLEVEL9K_CONTEXT_ROOT_FOREGROUND=178                 # running as root
+  typeset -g POWERLEVEL9K_CONTEXT_{REMOTE,REMOTE_SUDO}_FOREGROUND=180 # SSH
+  typeset -g POWERLEVEL9K_CONTEXT_FOREGROUND=180                      # default (local, no root)
   # Format: bold user@hostname for root, plain user@hostname otherwise.
   typeset -g POWERLEVEL9K_CONTEXT_ROOT_TEMPLATE='%B%n@%m'
   typeset -g POWERLEVEL9K_CONTEXT_{REMOTE,REMOTE_SUDO}_TEMPLATE='%n@%m'
@@ -340,7 +338,6 @@ p10k_config() {
   typeset -g POWERLEVEL9K_MISE_DOTNET_CORE_FOREGROUND=134
   typeset -g POWERLEVEL9K_MISE_FLUTTER_FOREGROUND=38
   typeset -g POWERLEVEL9K_MISE_LUA_FOREGROUND=32
-  typeset -g POWERLEVEL9K_MISE_JAVA_FOREGROUND=32
   typeset -g POWERLEVEL9K_MISE_PERL_FOREGROUND=67
   typeset -g POWERLEVEL9K_MISE_ERLANG_FOREGROUND=125
   typeset -g POWERLEVEL9K_MISE_ELIXIR_FOREGROUND=129
@@ -352,20 +349,7 @@ p10k_config() {
   ###[ virtualenv: python virtual environment (https://docs.python.org/3/library/venv.html) ]###
   typeset -g POWERLEVEL9K_VIRTUALENV_FOREGROUND=37
   typeset -g POWERLEVEL9K_VIRTUALENV_SHOW_PYTHON_VERSION=false
-  # Don't show virtualenv if pyenv is already showing the same info.
-  typeset -g POWERLEVEL9K_VIRTUALENV_SHOW_WITH_PYENV=false
   typeset -g POWERLEVEL9K_VIRTUALENV_{LEFT,RIGHT}_DELIMITER=
-
-  ################[ pyenv: python environment (https://github.com/pyenv/pyenv) ]################
-  typeset -g POWERLEVEL9K_PYENV_FOREGROUND=37
-  typeset -g POWERLEVEL9K_PYENV_SOURCES=(shell local global)
-  typeset -g POWERLEVEL9K_PYENV_PROMPT_ALWAYS_SHOW=false
-  typeset -g POWERLEVEL9K_PYENV_SHOW_SYSTEM=true
-  # Show python version alongside pyenv env name when they differ.
-  typeset -g POWERLEVEL9K_PYENV_CONTENT_EXPANSION='${P9K_CONTENT}${${P9K_CONTENT:#$P9K_PYENV_PYTHON_VERSION(|/*)}:+ $P9K_PYENV_PYTHON_VERSION}'
-
-  ##############[ nvm: node.js version from nvm (https://github.com/nvm-sh/nvm) ]###############
-  typeset -g POWERLEVEL9K_NVM_FOREGROUND=70
 
   ##############################[ node_version: node.js version ]###############################
   typeset -g POWERLEVEL9K_NODE_VERSION_FOREGROUND=70
@@ -385,7 +369,7 @@ p10k_config() {
   # Classes: pattern → class. First match wins.
   # Style per-class: POWERLEVEL9K_KUBECONTEXT_{CLASS}_FOREGROUND, _CONTENT_EXPANSION, etc.
   typeset -g POWERLEVEL9K_KUBECONTEXT_CLASSES=(
-    '*'                      DEFAULT)
+    '*' DEFAULT)
   typeset -g POWERLEVEL9K_KUBECONTEXT_TEST_FOREGROUND=28
   typeset -g POWERLEVEL9K_KUBECONTEXT_TEST_CONTENT_EXPANSION='> ${P9K_CONTENT} <'
   typeset -g POWERLEVEL9K_KUBECONTEXT_DEFAULT_FOREGROUND=134
@@ -395,18 +379,28 @@ p10k_config() {
   typeset -g POWERLEVEL9K_KUBECONTEXT_DEFAULT_CONTENT_EXPANSION=
   POWERLEVEL9K_KUBECONTEXT_DEFAULT_CONTENT_EXPANSION+='${P9K_KUBECONTEXT_CLOUD_CLUSTER:-${P9K_KUBECONTEXT_NAME}}'
 
-  ################[ terraform: terraform workspace (https://www.terraform.io) ]#################
-  # Don't show the "default" workspace.
-  typeset -g POWERLEVEL9K_TERRAFORM_SHOW_DEFAULT=false
-  typeset -g POWERLEVEL9K_TERRAFORM_CLASSES=(
-    '*'  OTHER)
-  typeset -g POWERLEVEL9K_TERRAFORM_OTHER_FOREGROUND=38
+  ########################[ tofu: OpenTofu workspace ]########################
+  # p10k's built-in terraform segment requires the terraform executable.
+  # OpenTofu uses the same workspace metadata; read it without spawning tofu.
+  function prompt_tofu() {
+    (($+commands[tofu])) || return
+    local workspace=${TF_WORKSPACE:-}
+    local data_dir=${TF_DATA_DIR:-.terraform}
+    if [[ -z $workspace && -r $data_dir/environment ]]; then
+      IFS= read -r workspace <"$data_dir/environment" || true
+    fi
+    [[ -n $workspace && $workspace != default ]] || return
+    p10k segment -f 38 -t "tofu:${workspace//\%/%%}"
+  }
+  function instant_prompt_tofu() {
+    prompt_tofu
+  }
 
   #[ aws: aws profile (https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-profiles.html) ]#
   # Show when typing AWS-related commands, or always when inside an aws-vault exec subshell.
-  typeset -g POWERLEVEL9K_AWS_SHOW_ON_COMMAND='aws|aws-vault|awless|terraform|tf|pulumi|terragrunt|mise'
+  typeset -g POWERLEVEL9K_AWS_SHOW_ON_COMMAND='aws|aws-vault|awless|tofu|tf|pulumi|terragrunt|mise'
   typeset -g POWERLEVEL9K_AWS_CLASSES=(
-    '*'  DEFAULT)
+    '*' DEFAULT)
   typeset -g POWERLEVEL9K_AWS_DEFAULT_FOREGROUND=208
   # Show profile and region. Available params: P9K_AWS_PROFILE, P9K_AWS_REGION.
   typeset -g POWERLEVEL9K_AWS_CONTENT_EXPANSION='${P9K_AWS_PROFILE//\%/%%}${P9K_AWS_REGION:+ ${P9K_AWS_REGION//\%/%%}}'
@@ -431,9 +425,9 @@ p10k_config() {
   function prompt_gwt_worktree() {
     [[ $PWD == *.worktrees/* ]] || return
     # Path: .../my-repo.worktrees/branch-slug/...
-    local wt_base=${PWD%%.worktrees/*}        # .../my-repo.
-    local repo=${wt_base%.}                   # .../my-repo
-    repo=${repo:t}                            # my-repo
+    local wt_base=${PWD%%.worktrees/*} # .../my-repo.
+    local repo=${wt_base%.}            # .../my-repo
+    repo=${repo:t}                     # my-repo
     local after_worktrees=${PWD#*.worktrees/}
     local slug=${after_worktrees%%/*}
     p10k segment -f cyan -i '🌿' -t "${repo} ⟫ ${slug}"
@@ -455,7 +449,7 @@ p10k_config() {
   }
 
   # Reload configuration if p10k is already loaded.
-  (( ! $+functions[p10k] )) || p10k reload
+  ((! $+functions[p10k])) || p10k reload
 }
 
 # Tell `p10k configure` which file it should overwrite.

@@ -1,23 +1,16 @@
-# Bun completions
-[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
+# Official uv completion (compinit is already loaded by zshrc).
+(($+commands[uv])) && eval "$(uv generate-shell-completion zsh)"
 
-# bashcompinit only needed for terraform completion
-if (($+commands[terraform])); then
-	autoload -U +X bashcompinit && bashcompinit
-	complete -o nospace -C /usr/bin/terraform terraform
-fi
-
-# pip zsh completion start
-_pip_completion() {
-	local words cword
-	read -Acr words
-	read -cnr cword
-	reply=($(COMP_WORDS="$words[*]" \
-		COMP_CWORD=$((cword - 1)) \
-		PIP_AUTO_COMPLETE=1 "$words"[1]))
+# OpenTofu is optional and may only appear after mise activates a project.
+# Load the Bash bridge lazily and resolve the executable on every completion.
+_opentofu() {
+  (($+commands[tofu])) || return 1
+  if ((! $+functions[_bash_complete])); then
+    autoload -U +X bashcompinit && bashcompinit || return 1
+  fi
+  _bash_complete -o nospace -C 'command tofu'
 }
-compctl -K _pip_completion pip
-# pip zsh completion end
+compdef _opentofu tofu
 
 zmodload -i zsh/complist
 

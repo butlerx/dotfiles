@@ -14,11 +14,11 @@ end
 
 -- Flag as loaded
 vim.b.did_ftplugin_make_target = 1
-vim.b.undo_ftplugin = (vim.b.undo_ftplugin or '') .. '|unlet b:did_ftplugin_make_target'
+vim.b.undo_ftplugin = (vim.b.undo_ftplugin or "") .. "|unlet b:did_ftplugin_make_target"
 
 -- Define normal mode mapping target
-vim.keymap.set('n', '<Plug>(MakeTarget)', function()
-  require('autoload.make.target').make()
+vim.keymap.set("n", "<Plug>(MakeTarget)", function()
+  require("autoload.make.target").make()
 end, { buffer = true, silent = true })
 
-vim.b.undo_ftplugin = (vim.b.undo_ftplugin or '') .. '|nunmap <buffer> <Plug>(MakeTarget)'
+vim.b.undo_ftplugin = (vim.b.undo_ftplugin or "") .. "|nunmap <buffer> <Plug>(MakeTarget)"

@@ -4,5 +4,5 @@ if vim.b.did_ftplugin then
 end
 
 -- No autoformatting
-vim.opt_local.formatoptions = ''
-vim.b.undo_ftplugin = 'setlocal formatoptions<'
+vim.opt_local.formatoptions = ""
+vim.b.undo_ftplugin = "setlocal formatoptions<"

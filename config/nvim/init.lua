@@ -3,10 +3,15 @@ local set = vim.opt
 local fn = vim.fn
 local map = utils.map
 
+vim.g.mapleader = " " -- Set before plugins register their own mappings.
 vim.g.loaded_perl_provider = 0
 vim.g.loaded_ruby_provider = 0
+vim.g.tmux_navigator_no_mappings = 1 -- Shared mappings live in plugin/navigation.lua.
+-- Neovim handles detection; Polyglot's legacy <afile> hooks fail on unnamed
+-- startup buffers. Keep its language syntax without duplicate detection.
+vim.g.polyglot_disabled = { "ftdetect", "autoindent" }
 
-require("system")
+require("providers")
 require("filetype_detect")
 require("plugins")
 
@@ -21,29 +26,13 @@ set.exrc = true
 -- override the indent defaults below. It applies after ftplugin/indent scripts.
 vim.g.editorconfig = true
 
-if fn.has("autocmd") then
-  -- Set leader to space
-  vim.g.mapleader = " "
-  vim.cmd([[filetype plugin indent on]])
+-- Modern Neovim always supports filetypes, syntax and UTF-8.
+vim.cmd([[filetype plugin indent on]])
+if not vim.g.syntax_on then
+  vim.cmd([[syntax enable]])
 end
-if fn.has("syntax") then
-  -- Use syntax highlighting
-  if not vim.g.syntax_on then
-    vim.cmd([[syntax enable]])
-  end
-  -- Use my colorscheme if using the GUI or if we have 256 colors
-  if vim.api.nvim_eval("&t_Co >= 256") then
-    vim.cmd([[color monokai]])
-  end
-  -- If not monokai, then default with dark background
-  if not vim.g.colors_name then
-    vim.o.background = "dark"
-  end
-end
-
--- Use UTF-8 if we can and env LANG didn't tell us not to
-if fn.has("multi_byte") and not fn.exists("$LANG") and vim.api.nvim_eval("&encoding") == "latin1" then
-  set.encoding = "utf-8"
+if not pcall(vim.cmd.colorscheme, "monokai") then
+  set.background = "dark"
 end
 
 -- The all-important default indent settings; filetypes to tweak
@@ -70,21 +59,20 @@ set.completeopt:append({
 })
 
 -- Fold based on indent, but only when I ask
-if fn.has("folding") then
-  set.foldlevelstart = 99
-  set.foldenable = false
-  set.foldcolumn = "1"
-  set.foldlevel = 0
-  set.foldmethod = "expr"
-  set.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-end
+set.foldlevelstart = 99
+set.foldenable = false
+set.foldcolumn = "1"
+set.foldlevel = 0
+set.foldmethod = "expr"
+set.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 
 -- Delete comment leaders when joining lines, if supported
 set.formatoptions:append({ "j" })
 
--- If available, use GNU grep niceties for searching
-if fn.system("grep --version") ~= "^grep (GNU grep)" then
-  set.grepprg = "grep -HnRs --exclude='.git*'"
+-- Prefer ripgrep; keep Neovim's platform default when it is unavailable.
+if fn.executable("rg") == 1 then
+  set.grepprg = "rg --vimgrep --smart-case"
+  set.grepformat = "%f:%l:%c:%m"
 end
 
 -- Allow buffers to have changes without being displayed
@@ -94,12 +82,8 @@ set.hidden = true
 set.history = 2000
 
 -- Highlight completed searches; clear on reload
-vim.cmd([[
-  set hlsearch
-  if 1
-    nohlsearch
-  endif
-]])
+set.hlsearch = true
+vim.cmd.nohlsearch()
 
 set.include = "" -- Don't assume I'm editing C; let the filetype set this
 set.incsearch = true -- Show search matches as I type my pattern
@@ -122,16 +106,14 @@ set.showbreak = "..."
 set.splitbelow = true
 set.splitright = true
 
--- Give me a bit longer to complete mappings
-set.timeout = false
-set.ttimeout = false
-set.timeoutlen = 10000
-set.ttimeoutlen = 10000
+-- Bound leader-map and terminal-key waits instead of waiting indefinitely.
+set.timeout = true
+set.ttimeout = true
+set.timeoutlen = 1000
+set.ttimeoutlen = 50
 
--- Keep undo files, hopefully in a dedicated directory
-if fn.has("persistent_undo") then
-  set.undofile = true
-end
+-- Keep persistent undo files.
+set.undofile = true
 
 -- Number of undo levels
 set.undolevels = 1000
@@ -141,32 +123,26 @@ set.wildmenu = true -- Use wildmenu
 set.wildignorecase = true -- Case insensitive, if supported
 
 -- Let me move beyond buffer text in visual block mode
-if fn.exists("+virtualedit") then
-  set.virtualedit:append({ "block" })
-end
+set.virtualedit:append({ "block" })
 
 set.diffopt = "filler,iwhite"
 set.fileencoding = "utf-8"
-vim.cmd([[set fillchars+=stl:\ ,stlnc:\ ]])
+set.fillchars:append({ stl = " ", stlnc = " " })
 set.ignorecase = true -- Always case-insensitive
 set.laststatus = 2
-set.linebreak = true -- Break lines at word (requires Wrap lines)
 set.list = true
 set.listchars = { tab = "❯ ", trail = "⋅", extends = "❯", precedes = "❮" }
-vim.cmd([[set noerrorbells vb t_vb=]])
+set.errorbells = false
 set.number = true -- Show line numbers
 set.omnifunc = "syntaxcomplete#Complete"
 set.scrolloff = 1
 set.showcmd = true
 set.showmatch = true -- Highlight matching brace
 set.smartcase = true -- Enable smart-case search
---vim.cmd([[set termencoding=utf-8]])
 set.visualbell = true -- Use visual bell (no beeping)
 
 -- Delete Selected word from whole file
-map({ "n", "<Leader>s", ":%s/<C-r><C-w>//g<Left><Left>" })
--- Stop C-r from being seen as backspace
-map({ "n", "<BS>", ":TmuxNavigateLeft<cr>" })
+map({ "n", "<Leader>sr", ":%s/<C-r><C-w>//g<Left><Left>" }) -- Keep the search prefix free for <leader>st.
 -- \R reloads ~/.vimrc
 map({ "n", "<Bslash>R", ":<C-U>source $MYVIMRC<CR>" })
 -- \DEL deletes the current buffer
@@ -175,16 +151,3 @@ map({ "n", "<Bslash><Delete>", ":bdelete<CR>" })
 map({ "n", "<Bslash><Insert>", ":<C-U>enew<CR>" })
 -- \/ types :vimgrep for me ready to enter a search pattern
 map({ "n", "<Bslash>/", ":<C-U>vimgrep /c/ **<S-Left><S-Left><Right>" })
-
-
--- PackClean command for cleaning orphaned vim.pack plugins
-vim.api.nvim_create_user_command("PackClean", function(opts)
-  require("pack_clean").clean({
-    bang = opts.bang,
-    args = opts.args,
-  })
-end, {
-  bang = true,
-  nargs = "?",
-  desc = "Clean orphaned vim.pack plugin directories. Use ! to actually delete.",
-})

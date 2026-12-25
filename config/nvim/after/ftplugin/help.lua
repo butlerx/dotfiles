@@ -10,7 +10,7 @@ end
 -- reading it; don't conceal characters
 if vim.bo.modifiable and not vim.bo.readonly then
   vim.opt_local.conceallevel = 0
-  vim.b.undo_ftplugin = (vim.b.undo_ftplugin or '') .. '|setlocal conceallevel<'
+  vim.b.undo_ftplugin = (vim.b.undo_ftplugin or "") .. "|setlocal conceallevel<"
 end
 
 -- Stop here if the user doesn't want ftplugin mappings

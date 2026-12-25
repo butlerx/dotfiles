@@ -30,7 +30,7 @@ g.startify_lists = {
 }
 
 g.startify_commands = {
-  { up = { "Update Plugins", "lua vim.pack.update()" } },
+  { up = { "Review Plugin Updates (:write to apply)", "lua vim.pack.update()" } },
   { ts = { "Update Treesitter", "TSUpdate" } },
   { ch = { "Check Health", "checkhealth" } },
 }

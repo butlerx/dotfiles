@@ -3,6 +3,9 @@
 # This won't be added again if you remove it.
 Include ~/.orbstack/ssh/config
 
+# Optional machine-local SSH settings, before the general defaults.
+Include ~/.ssh/config.d/*.conf
+
 # pets: symlink=~/.ssh/config, mode=0644
 # pets: pre=ssh -G localhost -F
 

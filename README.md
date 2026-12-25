@@ -1,199 +1,156 @@
 # Dotfiles
 
-**The commit messages are usless because they are all generated with
-[`git yolo`](https://github.com/butlerx/dotfiles/blob/master/gitconfig#L11)**
-
-Zsh, Neovim, tmux, weechat and a handful of AI coding agents, deployed with
+Home-directory configuration for Linux and macOS, deployed with
 [pets-configurator](https://github.com/butlerx/pets-configurator).
 
-## Layout
+The repository configures Zsh, Neovim/Vim, Rex/Ghostty/tmux, Git and SSH, AI
+coding agents, Firefox, WeeChat, Linux desktop sessions and Home Assistant.
 
-The repository mirrors `$HOME`, minus the leading dot. `zshrc` lands at
-`~/.zshrc`, `config/nvim/` at `~/.config/nvim/`, `pi/agent/settings.json` at
-`~/.pi/agent/settings.json`. If you want to know where a file ends up, read its
-path.
+## Install and sync
 
-Everything not deployed lives at the root: this README, `LICENSE`, `.pets.toml`,
-the npm manifest, and the `powerlevel9k` submodule.
+Use Pets 0.7.3+ with Cargo, Node/npm, Go and uv available on PATH. Native
+package installation may require administrator access.
 
-## Install
-
-Requires [pets](https://github.com/butlerx/pets-configurator) 0.7 or newer for
-the repository resources in `.pets.toml`:
-
-```bash
+```sh
 cargo install pets-configurator
 cd ~/.dotfiles
+pets --dry-run sync
 pets sync
 ```
 
-`pets sync` initializes Git submodules, installs the npm toolchain when its
-lockfile changes, generates the Zsh completion, and links every managed file.
+Useful inspection commands:
 
-```bash
-pets --dry-run sync   # preview, with diffs
-pets --check sync     # exit non-zero if anything drifted
-pets list             # managed files and repository resources
+```sh
+pets list
+pets --check sync
 ```
 
-Flags come before the subcommand; `pets sync --dry-run` is a parse error.
+`.pets.toml` configures repository-wide resources:
 
-## How files are declared
+- Git submodules for Powerlevel10k and tmux's plugin manager.
+- Generated Zsh completion at `zsh-completions/_pets`.
+- The npm toolchain described by `package.json` and `package-lock.json`.
+- A uv-managed Python 3.12 environment with `pynvim` for Neovim.
 
-| Mechanism                  | Used for                                               | Example                           |
-| -------------------------- | ------------------------------------------------------ | --------------------------------- |
-| Inline `# pets:` comment   | Anything that takes comments                           | `zshrc`                           |
-| `.petsfile` in a directory | Symlinking a whole directory                           | `zsh.d/.petsfile`                 |
-| `<name>.petsfile` sidecar  | JSON, Markdown, or a second destination for one source | `pi/agent/settings.json.petsfile` |
-| `.pets.toml`               | Submodules, generated files, npm package set           | repository root                   |
+File declarations also install native, Cargo, npm and Go dependencies.
+`GOBIN=~/.local/bin` places Go tools beside uv executables.
 
-The comment marker can be `#`, `;`, `//`, `--`, `"`, `!` or `%`, so each file
-uses its own syntax. A directive must open the line.
+## Deployment declarations
 
-## What goes where
+Source paths resemble `$HOME` without leading dots; the Pets declarations
+specify the actual destinations and platform conditions.
 
-### Shell
+| Declaration            | Purpose                                                                    |
+| ---------------------- | -------------------------------------------------------------------------- |
+| Inline `pets:` comment | Copy/symlink destination, packages, permissions, validation and post-hooks |
+| Directory `.petsfile`  | Manage an entire directory                                                 |
+| `<filename>.petsfile`  | Declare files whose format cannot contain comments                         |
+| `.pets.toml`           | Repository resources and Python environments                               |
 
-| Source             | Destination          | OS   |
-| ------------------ | -------------------- | ---- |
-| `zshrc`            | `~/.zshrc`           | both |
-| `zsh.d/`           | `~/.zsh.d`           | both |
-| `zsh-completions/` | `~/.zsh-completions` | both |
+`when=os:linux`, `when=os:macos` and hostname conditions select applicable
+resources. Files with multiple conditions require all of them to match.
 
-See [`zsh.d/README.md`](zsh.d/README.md). `powerlevel9k/` is a submodule sourced
-directly from `~/.dotfiles` by `zsh.d/14-prompt.zsh`, not linked into `$HOME`.
+## Configuration map
 
-### Editors and terminal
+| Area           | Sources                                                                                                    | Function                                                                                        |
+| -------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Shell          | `zshrc`, `zsh.d/`, `zsh-completions/`                                                                      | Vi editing, completion, Powerlevel10k, runtime environments, Git/worktree and container helpers |
+| Editors        | `config/nvim/`, `vimrc`                                                                                    | Language tooling, completion, formatting, Git integration and terminal/agent navigation         |
+| Terminals      | `config/rex/`, `config/ghostty/`, `tmux.conf`, `tmux/`                                                     | Keybindings, themes, pane/tab navigation and status/session support                             |
+| Git/SSH        | `gitconfig`, `gitignore`, `ssh/config`                                                                     | Signed commits, aliases, worktrees, credentials and connection settings                         |
+| Code style     | `eslint.config.mjs`, `prettierrc.mjs`, `tombi.toml`, `yamlfmt.yaml`, `flake8`                              | Shared JavaScript/TypeScript, TOML, YAML and Python settings                                    |
+| Agents         | `pi/agent/`, `pi-lens/`, `config/opencode/`                                                                | Agent settings, extensions, tools, MCP connections and language intelligence                    |
+| Browser        | `mozilla/firefox/butlerx.default/`                                                                         | Firefox startup preferences and profile stylesheets                                             |
+| Chat           | `weechat/`                                                                                                 | WeeChat layout, servers, relay, aliases and scripts                                             |
+| Linux desktop  | `config/i3/`, `config/picom/`, `config/polybar/`, `config/rofi/`, `config/autorandr/`, `config/autostart/` | Window management, display profiles, panels, launchers and session services                     |
+| Home Assistant | `config/homeassistant/`, `local/share/homeassistant/`                                                      | Home Assistant and Matter services on artemis                                                   |
 
-| Source                               | Destination                             | OS   |
-| ------------------------------------ | --------------------------------------- | ---- |
-| `vimrc`                              | `~/.vimrc`                              | both |
-| `config/nvim/`                       | `~/.config/nvim`                        | both |
-| `tmux.conf`                          | `~/.tmux.conf`                          | both |
-| `tmux/`                              | `~/.tmux`                               | both |
-| `config/ghostty/config`              | `~/.config/ghostty/config`              | both |
-| `config/ghostty/themes/Monokai Soda` | `~/.config/ghostty/themes/Monokai Soda` | both |
-| `config/rex/init.lua`                | `~/.config/rex/init.lua`                | both |
-| `config/rex/renumber.lua`            | `~/.config/rex/renumber.lua`            | both |
-| `config/rex/appearance.sh`           | `~/.config/rex/appearance.sh` (copy)    | macOS |
+Detailed documentation:
 
-See [`config/nvim/README.md`](config/nvim/README.md).
+- [Zsh](zsh.d/README.md)
+- [Neovim](config/nvim/README.md)
+- [Pi](pi/README.md)
+- [Firefox](mozilla/README.md)
+- [WeeChat](weechat/README.md)
+- [Checks](tests/README.md)
 
-In Rex, `Cmd+T`, `Ctrl+A c` and `Ctrl+A Shift+C` (named tab) open a shell in
-`~`. Splits keep their usual working directory.
+## Terminal configuration
 
-#### Rex on macOS
+Ghostty and Rex use Monokai Soda; tmux uses Monokai-style status colors. tmux
+and Rex use `Ctrl+A` as their command prefix and provide pane
+splitting/navigation, copy mode and session controls.
 
-`pets sync` applies [Rex preferences](config/rex/appearance.sh) when it installs
-or updates the script. The saved settings include Hack NFM at 13 pt, vertical
-tabs, focus follows mouse, 30% transparency, 0% blur, Monokai Soda in dark
-mode and Merino Light in light mode. Install the Hack Nerd Font Mono font on
-each Mac. The script only sets the font name and size.
+Rex creates home-directory tabs with `Cmd+T`, `Ctrl+A c` and the named-tab
+`Ctrl+A Shift+C` action. Its Lua watcher maintains tab numbering and
+previous-tab state:
 
-Automatic theme selection uses `jq`. The first import also needs the Rex CLI
-and one running local Rex app with Remote Control enabled. For a manual
-import, run `rex config reload`, press `Ctrl+A :` and choose **Sync Theme from
-Ghostty**. This action reads the theme name from [Ghostty's config](config/ghostty/config).
+```sh
+rex do ~/.config/rex/renumber.lua --all
+rex config reload
+```
 
-To carry changes from Rex to another Mac:
+On macOS, the managed launch agent runs the watcher. `appearance.sh` applies Rex
+font, tab, transparency and light/dark-theme preferences:
 
-1. Run `sh ~/.dotfiles/config/rex/appearance.sh --check` to compare saved
-   preferences with local values. This reads settings without changing them.
-2. Update the corresponding lines in the dotfiles script and commit the
-   changes. Keep theme names portable by avoiding Mac-specific custom IDs.
-3. Pull the changes on the other Mac and run `pets sync` and `rex config reload`.
-   Reopen Rex if needed.
+```sh
+sh ~/.config/rex/appearance.sh --check
+sh ~/.config/rex/appearance.sh
+```
 
-Run `sh ~/.config/rex/appearance.sh` to restore preferences even when the file
-hasn't changed. Only the listed keys are managed. Server connections, Remote
-Control, microphone access, keyboard layout, sessions and history stay local.
+The **Sync Theme from Ghostty** palette action imports the configured theme into
+the Rex client. It needs `jq`, the Rex CLI and a running local Mac client with
+Remote Control enabled. Install Hack Nerd Font Mono for the configured Rex font.
+Launch-agent paths are machine-specific.
 
-### Development
+Ghostty configures 13.5-point text, 80% background opacity and minimal window
+chrome. tmux provides a status line with user/host, CPU, memory, uptime and
+clock information, plus persistent sessions and clipboard support.
 
-| Source              | Destination            | OS    |
-| ------------------- | ---------------------- | ----- |
-| `gitconfig`         | `~/.gitconfig`         | both  |
-| `gitignore`         | `~/.gitignore`         | both  |
-| `tombi.toml`        | `~/tombi.toml`         | both  |
-| `yamlfmt.yaml`      | `~/.yamlfmt.yaml`      | both  |
-| `ssh/config`        | `~/.ssh/config`        | both  |
-| `eslint.config.mjs` | `~/.eslint.config.mjs` | both  |
-| `prettierrc.mjs`    | `~/.prettierrc.mjs`    | both  |
-| `flake8`            | `~/.flake8`            | linux |
+## Platform and machine settings
 
-### AI agents
+Linux desktop resources include X settings, GTK themes/fonts, display profiles,
+gestures and a user SSH-agent service. `xinitrc` selects XFCE by default and
+also supports i3. i3 uses Super-based terminal, application and SSH launchers.
+Display outputs, wallpaper paths, network interfaces, power/backlight devices
+and autostart commands must match the machine.
 
-| Source             | Destination               | OS   |
-| ------------------ | ------------------------- | ---- |
-| `config/opencode/` | `~/.config/opencode`      | both |
-| `pi/agent/`        | `~/.pi/agent/` (per file) | both |
+Home Assistant resources apply to Linux hostname `artemis`. They copy the
+Compose and application configuration into `$HOME`, run Home Assistant and
+Matter Server with host networking, and retain persistent state under
+`~/.local/share/`. The UI is `http://artemis:8123`; Matter uses
+`ws://localhost:5580/ws`. Docker and the locally included configuration files
+are required.
 
-See [`pi/README.md`](pi/README.md).
+SSH includes local connection fragments; signing keys, service credentials,
+agent authentication, relay certificates and client permissions are configured
+on each machine.
 
-### Desktop (Linux only)
+## Git and SSH
 
-| Source                                         | Destination                                |
-| ---------------------------------------------- | ------------------------------------------ |
-| `config/i3/config`                             | `~/.config/i3/config`                      |
-| `config/picom/picom.conf`                      | `~/.config/picom/picom.conf`               |
-| `config/polybar/config.ini`                    | `~/.config/polybar/config.ini`             |
-| `config/rofi/`                                 | `~/.config/rofi`                           |
-| `config/autorandr/`                            | `~/.config/autorandr`                      |
-| `config/autostart/`                            | `~/.config/autostart`                      |
-| `config/systemd/user/ssh-agent.service`        | `~/.config/systemd/user/ssh-agent.service` |
-| `config/libinput-gestures.conf`                | `~/.config/libinput-gestures.conf`         |
-| `Xresources` `Xmodmap` `xinitrc` `xbindkeysrc` | `~/.Xresources` etc.                       |
-| `gtkrc-3.0`                                    | `~/.gtkrc-3.0`                             |
-| `themes/`                                      | `~/.themes`                                |
-| `local/share/fonts/`                           | `~/.local/share/fonts`                     |
+Git configures signed commits, rebase pulls, fetch pruning, `main`
+initialization, rerere and Delta paging with `zdiff3` conflicts. Aliases provide
+history summaries, PR checkout, branch editing/cleanup and worktree operations.
+Configure the signing key and Git LFS locally; GitHub credential helpers use the
+`gh` path in `gitconfig`.
 
-`config/i3/workspace-*.json` are i3 layout snapshots, restored by hand; they are
-not deployed. On macOS all of the above are skipped by `when=os:linux` —
-including the fonts, since macOS reads user fonts from `~/Library/Fonts`.
+SSH reads its configured OrbStack/local fragments before the shared forwarding,
+key-addition and keepalive defaults. Host fragments and credentials belong to
+the machine's SSH configuration.
 
-### Other
+## Shared tooling and checks
 
-| Source                             | Destination                   | OS   |
-| ---------------------------------- | ----------------------------- | ---- |
-| `mozilla/firefox/butlerx.default/` | Firefox profile, per platform | both |
-| `weechat/`                         | `~/.weechat`                  | both |
+The shared ESLint configuration uses ESLint 10, typescript-eslint 8 and
+import-x. Its dependencies are installed in this repository so the config can
+resolve its plugins. Prettier, Tombi, yamlfmt and Flake8 provide additional
+formatting/lint settings.
 
-See [`mozilla/README.md`](mozilla/README.md) and
-[`weechat/README.md`](weechat/README.md).
+```sh
+npm test
+npm run test:integration
+npm run lint
+npm run format
+```
 
-### Home Assistant (artemis only)
-
-| Source                                        | Destination (copied)                          |
-| --------------------------------------------- | --------------------------------------------- |
-| `config/homeassistant/compose.yaml`           | `~/.config/homeassistant/compose.yaml`        |
-| `local/share/homeassistant/configuration.yaml` | `~/.local/share/homeassistant/configuration.yaml` |
-
-Runs Home Assistant plus a Matter Server (`ws://localhost:5580/ws`) in Docker
-with host networking, which HomeKit and Matter need for mDNS and pairing.
-Both files are copied rather than symlinked, so the paths resolve inside the
-container. A sync runs `docker compose up -d` and restarts Home Assistant.
-State (`.storage`, the database, UI-made automations) stays untracked in
-`~/.local/share/homeassistant`. UI at `http://artemis:8123`.
-
-## Cross-platform
-
-Linux-only files are guarded with `when=os:linux` and skipped everywhere else;
-`pets list` omits them entirely on macOS. Packages name several managers where
-they differ (`package=yay:ghostty, package=homebrew:ghostty`), and
-cross-platform tooling uses the `cargo:`, `pip:` and `npm:` prefixes.
-
-## Linting
-
-`eslint.config.mjs` is a flat config for ESLint 10 and typescript-eslint 8. It
-uses [`eslint-plugin-import-x`](https://github.com/un-ts/eslint-plugin-import-x)
-rather than `eslint-plugin-import`, which still caps its peer range at ESLint 9.
-Type-aware rules run through `projectService`, and plain JS files fall back to
-`disableTypeChecked` so they lint without a tsconfig project.
-
-ESLint resolves a config's plugins relative to the config file, not from the
-global install, so the toolchain is pinned in `package.json` and installed into
-`node_modules/` by the npm package set in `.pets.toml`. That is what makes
-`eslint --config ~/.eslint.config.mjs` work from any project. Only the `eslint`
-and `prettier` CLIs themselves are installed globally by pets.
-
-Both configs are ESM (`.mjs`) and the repo is `"type": "module"`.
+The default tests use isolated fixtures. Integration tests load the real Neovim
+configuration; lint/format commands operate on supported owned files. See
+[tests/README.md](tests/README.md) for prerequisites and coverage.

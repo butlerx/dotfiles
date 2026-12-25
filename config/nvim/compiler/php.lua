@@ -1,5 +1,5 @@
 -- Here be copy-pasted dragons
-_G["vim"].cmd [[
+_G["vim"].cmd([[
 if exists('g:current_compiler') || &compatible
   finish
 endif
@@ -16,4 +16,4 @@ CompilerSet errorformat=%E<b>%.%#Parse\ error</b>:\ %m\ in\ <b>%f</b>\ on\ line\
       \%E%.%#Parse\ error:\ %m\ in\ %f\ on\ line\ %l,
       \%W%.%#Notice:\ %m\ in\ %f\ on\ line\ %l,
       \%-G%.%#
-]]
+]])

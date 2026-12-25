@@ -1,10 +1,9 @@
 #!/usr/bin/env zsh
 
-# Currently this path is appended to dynamically when picking a ruby version
-# zshenv has already started PATH with rbenv so append only here
-
-# This resolves issues install the mysql, postgres, and other gems with native non universal binary extensions
-export ARCHFLAGS="-arch $(uname -m)"
+# macOS native extension builds may need an explicit architecture.
+if [[ "$OSTYPE" == darwin* ]]; then
+  export ARCHFLAGS="-arch $(uname -m)"
+fi
 # Do not derive GPG_TTY from zsh's $TTY here. .zshenv already does the right thing
 # (export GPG_TTY=$(tty)); this line ran after it and clobbered the good value. $TTY
 # is empty whenever zsh has no controlling terminal, so the clobber exported an empty
@@ -26,51 +25,18 @@ export PETS_DIR="$HOME/.dotfiles"
 export LC_COLLATE=C
 export LANG="en_US.UTF-8"
 
-# Virtual Environment Stuff
-export WORKON_HOME="$HOME"/.virtualenvs
-#source /usr/local/bin/virtualenvwrapper.sh
-
-#export HOMEBREW_GITHUB_API_TOKEN=
+# Keep the Go workspace and system Go installation available.
 export GOPATH="$HOME"/go
-if [[ -d /usr/lib/jvm/default ]]; then
-	export JAVA_HOME=/usr/lib/jvm/default
-elif [[ -x /usr/libexec/java_home ]]; then
-	export JAVA_HOME="$(/usr/libexec/java_home 2>/dev/null)" || true
-fi
-export PYTHON_USER="$HOME"/.local/bin
-# export RUBY_USER=$(ruby -e 'print Gem.user_dir')
-#export JAVA_HOME="$(jrunscript -e 'java.lang.System.out.println(java.lang.System.getProperty("java.home"));')"
+export GOBIN="$HOME"/.local/bin # Pets' Go tools share uv's executable directory.
 
-# NVM — lazy-loaded for fast shell startup
-export NVM_DIR="$HOME/.nvm"
+# mise owns Node versions, including projects that still use .nvmrc or
+# .node-version. Its activation hook handles directory changes; no wrappers.
+export MISE_IDIOMATIC_VERSION_FILE_ENABLE_TOOLS=node
 
-_nvm_lazy_load() {
-	unset -f nvm node npm npx 2>/dev/null
-	[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-	[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
-}
-
-nvm() {
-	_nvm_lazy_load
-	nvm "$@"
-}
-node() {
-	_nvm_lazy_load
-	node "$@"
-}
-npm() {
-	_nvm_lazy_load
-	npm "$@"
-}
-npx() {
-	_nvm_lazy_load
-	npx "$@"
-}
-
-# Bun
-export BUN_INSTALL="$HOME/.bun"
-
-export PATH="$HOME/.cargo/bin:/usr/local/go/bin:$BUN_INSTALL/bin:$PATH:/usr/local/bin:$GOPATH/bin:$PYTHON_USER"
+# uv/mise installers use ~/.local/bin. Preserve inherited paths, but avoid
+# duplicates when this file is sourced again. mise activation runs last.
+typeset -U path PATH
+path=("$HOME/.local/bin" "$HOME/.cargo/bin" /usr/local/go/bin $path /usr/local/bin "$GOPATH/bin")
 
 export BAT_THEME="Monokai Extended"
 export BAT_PAGER="less -RF"

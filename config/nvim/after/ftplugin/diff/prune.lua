@@ -13,19 +13,19 @@ end
 
 -- Flag as loaded
 vim.b.did_ftplugin_diff_prune = 1
-vim.b.undo_ftplugin = (vim.b.undo_ftplugin or '') .. '|unlet b:did_ftplugin_diff_prune'
+vim.b.undo_ftplugin = (vim.b.undo_ftplugin or "") .. "|unlet b:did_ftplugin_diff_prune"
 
 -- Define normal mode mapping target
-vim.keymap.set('n', '<Plug>(DiffPrune)', function()
+vim.keymap.set("n", "<Plug>(DiffPrune)", function()
   vim.go.operatorfunc = "v:lua.require'autoload.diff.prune'.prune"
-  return 'g@'
+  return "g@"
 end, { buffer = true, silent = true, expr = true })
 
-vim.b.undo_ftplugin = (vim.b.undo_ftplugin or '') .. '|nunmap <buffer> <Plug>(DiffPrune)'
+vim.b.undo_ftplugin = (vim.b.undo_ftplugin or "") .. "|nunmap <buffer> <Plug>(DiffPrune)"
 
 -- Define visual mode mapping target
-vim.keymap.set('x', '<Plug>(DiffPrune)', function()
-  require('autoload.diff.prune').prune(vim.fn.visualmode())
+vim.keymap.set("x", "<Plug>(DiffPrune)", function()
+  require("autoload.diff.prune").prune(vim.fn.visualmode())
 end, { buffer = true, silent = true })
 
-vim.b.undo_ftplugin = (vim.b.undo_ftplugin or '') .. '|xunmap <buffer> <Plug>(DiffPrune)'
+vim.b.undo_ftplugin = (vim.b.undo_ftplugin or "") .. "|xunmap <buffer> <Plug>(DiffPrune)"

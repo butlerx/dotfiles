@@ -1,25 +1,33 @@
-# Firefox
+# Firefox profile configuration
 
-`firefox/butlerx.default/` holds the two files Firefox reads from a profile
-directory:
+Startup preferences and profile stylesheets for Firefox on Linux and macOS.
 
-- `chrome/` — userChrome and userContent CSS
-- `user.js` — prefs applied at every startup
+## Files and behavior
 
-The profile path differs per platform, and a pets `when` condition applies to a
-whole file, so each source is declared twice:
+- `firefox/butlerx.default/user.js` sets profile stylesheet support, tabs in the
+  title bar and normal UI density.
+- `chrome/userChrome.css` styles browser chrome, theme/gradient backgrounds and
+  navigation controls.
+- `chrome/userContent.css` styles home, new-tab and private-browsing pages.
 
-| Declaration                | Destination                                                        | OS    |
-| -------------------------- | ------------------------------------------------------------------ | ----- |
-| `chrome/.petsfile`         | `~/.mozilla/firefox/butlerx.default/chrome`                        | linux |
-| `chrome.petsfile`          | `~/Library/Application Support/Firefox/Profiles/<profile>/chrome`  | macos |
-| modelines inside `user.js` | `~/.mozilla/firefox/butlerx.default/user.js`                       | linux |
-| `user.js.petsfile`         | `~/Library/Application Support/Firefox/Profiles/<profile>/user.js` | macos |
+Pets installs Firefox and links these files into the configured profile.
 
-The macOS profile directory name is machine specific. Check `profiles.ini` in
-`~/Library/Application Support/Firefox` and update both sidecars when setting up
-a new Mac; the Linux profile name is fixed by `butlerx.default`.
+## Profile destinations
 
-`userChrome.css` only applies when
-`toolkit.legacyUserProfileCustomizations.stylesheets` is true, which `user.js`
-sets.
+| Platform | Profile directory                                                          | Declarations                                |
+| -------- | -------------------------------------------------------------------------- | ------------------------------------------- |
+| Linux    | `~/.mozilla/firefox/butlerx.default/`                                      | `user.js` directives and `chrome/.petsfile` |
+| macOS    | `~/Library/Application Support/Firefox/Profiles/mnq8doro.default-release/` | `user.js.petsfile` and `chrome.petsfile`    |
+
+Use the profile listed in the declarations. For a different macOS profile, check
+`profiles.ini` in `~/Library/Application Support/Firefox` and set both sidecar
+destinations to its directory. Firefox must create/select the profile.
+
+## Apply
+
+```sh
+pets sync
+```
+
+Restart Firefox to load `user.js` and the CSS. Browser-chrome selectors depend
+on the Firefox version; inspect them when adjusting the appearance.

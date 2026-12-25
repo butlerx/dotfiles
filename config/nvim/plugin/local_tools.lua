@@ -30,7 +30,7 @@ local known = {
   "shellcheck",
   "yamlfmt",
   "tombi",
-  "terraform",
+  "tofu",
   "tflint",
   "perltidy",
   "perlcritic",

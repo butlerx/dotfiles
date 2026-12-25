@@ -1,3 +1,3 @@
 vim.g.javascript_plugin_jsdoc = 1
 vim.g.javascript_plugin_flow = 1
-vim.opt.foldmethod = 'syntax'
+vim.opt.foldmethod = "syntax"

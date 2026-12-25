@@ -1,0 +1,24 @@
+{
+  "lsp": {
+    "disabledServers": ["python", "python-jedi"],
+    "servers": {
+      "ty": {
+        "name": "ty",
+        "enabled": true,
+        "role": "language",
+        "command": ["ty", "server"],
+        "extensions": [".py", ".pyi"],
+        "rootMarkers": ["pyproject.toml", ".git"]
+      }
+    }
+  },
+  "dispatch": {
+    "disabledRunners": ["pyright"]
+  },
+  "languages": {
+    "python": {
+      "apply": "always",
+      "lsp": { "server": "ty" }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-_G["vim"].cmd [[
+_G["vim"].cmd([[
 if exists('g:current_compiler')
   finish
 endif
@@ -10,4 +10,4 @@ endif
 
 CompilerSet makeprg=zsh\ -n\ --\ %:S
 CompilerSet errorformat=%f:%l:\ %m
-]]
+]])

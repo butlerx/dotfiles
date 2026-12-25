@@ -5,28 +5,51 @@ end
 
 ts.setup({})
 
-ts.install({
-  "bash",
-  "css",
-  "dockerfile",
-  "go",
-  "html",
-  "javascript",
-  "json",
-  "lua",
-  "markdown",
-  "nu",
-  "python",
-  "query",
-  "rust",
-  "terraform",
-  "toml",
-  "tsx",
-  "typescript",
-  "vim",
-  "vimdoc",
-  "yaml",
-})
+-- pets provisions tree-sitter-cli. Keep automatic parser installation, but
+-- do not start downloads that cannot build while dependencies are unavailable.
+local compiler = vim.fn.executable(vim.env.CC or "cc") == 1
+  or vim.fn.executable("gcc") == 1
+  or vim.fn.executable("clang") == 1
+if
+  vim.fn.executable("tree-sitter") == 1
+  and compiler
+  and vim.fn.executable("tar") == 1
+  and vim.fn.executable("curl") == 1
+then
+  local configured = {
+    "bash",
+    "css",
+    "dockerfile",
+    "go",
+    "html",
+    "javascript",
+    "json",
+    "lua",
+    "latex",
+    "norg",
+    "markdown",
+    "nu",
+    "python",
+    "query",
+    "regex",
+    "rust",
+    "scss",
+    "svelte",
+    "typst",
+    "vue",
+    "terraform",
+    "toml",
+    "tsx",
+    "typescript",
+    "vim",
+    "vimdoc",
+    "yaml",
+  }
+  local available = ts.get_available()
+  ts.install(vim.tbl_filter(function(lang)
+    return vim.tbl_contains(available, lang)
+  end, configured))
+end
 
 vim.api.nvim_create_autocmd("FileType", {
   group = vim.api.nvim_create_augroup("treesitter_start", { clear = true }),

@@ -53,6 +53,7 @@ local extensions = {
   epp = "embeddedpuppet",
   fs = "forth",
   ft = "forth",
+  gotmpl = "gotmpl",
   h = "c",
   hh = "cpp",
   htm = "html",
@@ -94,6 +95,11 @@ local extensions = {
   sql = "sql",
   tcl = "tcl",
   text = { "text", { priority = -1 } },
+  -- Neovim's stock .tf mapping can mean TinyFugue; preserve OpenTofu support
+  -- now that Polyglot's duplicate filetype detection is disabled.
+  tf = "terraform",
+  tfvars = "terraform-vars",
+  tofu = "terraform",
   ti = "terminfo",
   tsv = "tsv",
   vim = "vim",
@@ -108,7 +114,22 @@ local extensions = {
   zsh = "zsh",
 }
 
+local function yaml_values(path)
+  if path:find("/charts/", 1, true) or vim.fn.filereadable(vim.fs.dirname(path) .. "/Chart.yaml") == 1 then
+    return "yaml.helm-values"
+  end
+  return "yaml"
+end
+
 local filenames = {
+  ["values.yaml"] = yaml_values,
+  ["values.yml"] = yaml_values,
+  ["compose.yaml"] = "yaml.docker-compose",
+  ["compose.yml"] = "yaml.docker-compose",
+  ["docker-compose.yaml"] = "yaml.docker-compose",
+  ["docker-compose.yml"] = "yaml.docker-compose",
+  [".gitlab-ci.yml"] = "yaml.gitlab",
+  [".gitlab-ci.yaml"] = "yaml.gitlab",
   [".Xresources"] = "xdefaults",
   [".bash_aliases"] = set_bash,
   [".bash_completion"] = set_bash,
@@ -219,6 +240,8 @@ local patterns = {
   [".*/%.Xresources%.d/.*"] = "xdefaults",
   [".*/%.ssh/config$"] = "sshconfig",
   [".*/apache.*/.*%.conf$"] = "apache",
+  [".*/charts/.*/values%.ya?ml$"] = "yaml.helm-values",
+  ["^charts/.*/values%.ya?ml$"] = "yaml.helm-values",
   [".*/bind/db%..+$"] = "bindzone",
   [".*/cron%.d/.*"] = "crontab",
   [".*/etc/default/.*"] = set_posix,
@@ -292,6 +315,8 @@ vim.filetype.add({
   filename = filenames,
   pattern = patterns,
 })
+
+vim.treesitter.language.register("yaml", { "yaml.docker-compose", "yaml.gitlab", "yaml.helm-values" })
 
 vim.api.nvim_create_autocmd("InsertLeave", {
   pattern = "*",

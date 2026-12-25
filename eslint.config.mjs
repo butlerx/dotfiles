@@ -4,9 +4,9 @@
 // file, so package.json in this repo pins them and install.sh installs them.
 // @ts-check
 import eslint from '@eslint/js';
-import tseslint from 'typescript-eslint';
-import prettierConfig from 'eslint-plugin-prettier/recommended';
 import importX from 'eslint-plugin-import-x';
+import prettierConfig from 'eslint-plugin-prettier/recommended';
+import tseslint from 'typescript-eslint';
 
 const typeScriptExtensions = ['.ts', '.cts', '.mts', '.tsx'];
 const allExtensions = [...typeScriptExtensions, '.js', '.jsx', '.mjs', '.cjs'];
@@ -55,9 +55,6 @@ export default tseslint.config(
           jsx: 'never',
         },
       ],
-
-      // React rules
-      'no-param-reassign': ['error', { props: false }],
 
       // Best practices
       // enforces getter/setter pairs in objects
@@ -241,9 +238,6 @@ export default tseslint.config(
       // disallows creating new instances of String, Number, and Boolean
       // https://eslint.org/docs/rules/no-new-wrappers
       'no-new-wrappers': 'error',
-      // Disallow calls to the Object constructor without an argument
-      // https://eslint.org/docs/latest/rules/no-object-constructor
-      'no-object-constructor': 'error',
       // disallow use of octal escape sequences in string literals, such as
       // var foo = 'Copyright \251';
       // https://eslint.org/docs/rules/no-octal-escape
@@ -982,6 +976,19 @@ export default tseslint.config(
     rules: {
       'import-x/no-extraneous-dependencies': 'off',
     },
+  },
+  {
+    // Firefox preference scripts run in the browser's embedded host.
+    files: ['mozilla/**/*.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: { user_pref: 'readonly', pref: 'readonly', lockPref: 'readonly' },
+    },
+  },
+  {
+    // WeeChat loads scripts and resolves named callbacks from its host API.
+    files: ['weechat/javascript/*.js'],
+    languageOptions: { sourceType: 'script' },
   },
   {
     // Type-aware rules need a tsconfig project, which plain JS files are not

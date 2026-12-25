@@ -3,6 +3,6 @@
 
 -- Highlight TLSA and SSHFP records correctly
 -- <https://github.com/vim/vim/issues/220>
-_G["vim"].cmd [[
+_G["vim"].cmd([[
 syn keyword zoneRRType contained TLSA SSHFP nextgroup=zoneRData skipwhite
-]]
+]])

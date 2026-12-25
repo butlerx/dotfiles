@@ -1,33 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Keeps Rex sidebar tab numbers in step with tab positions
-  (config/rex/renumber.lua). Restarts if the Rex app quits.
-  Log: /tmp/rex-renumber.log
-  Installed and loaded by pets (io.butlerx.rex-renumber.plist.petsfile).
+Keeps Rex sidebar tab numbers in step with tab positions
+(config/rex/renumber.lua). Restarts if the Rex app quits.
+Log: /tmp/rex-renumber.log
+Installed and loaded by pets (io.butlerx.rex-renumber.plist.petsfile).
 -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>Label</key>
-  <string>io.butlerx.rex-renumber</string>
-  <key>ProgramArguments</key>
-  <array>
-    <!-- The Rex app's bundled CLI; launchd's PATH doesn't include it. -->
-    <string>/Users/cbutler/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex</string>
-    <string>do</string>
-    <string>--autostart=false</string>
-    <string>/Users/cbutler/.config/rex/renumber.lua</string>
-    <string>--all</string>
-  </array>
-  <key>RunAtLoad</key>
-  <true/>
-  <key>KeepAlive</key>
-  <true/>
-  <key>ThrottleInterval</key>
-  <integer>10</integer>
-  <key>StandardOutPath</key>
-  <string>/tmp/rex-renumber.log</string>
-  <key>StandardErrorPath</key>
-  <string>/tmp/rex-renumber.log</string>
+<key>Label</key>
+<string>io.butlerx.rex-renumber</string>
+<key>ProgramArguments</key>
+<array>
+<!-- The Rex app's bundled CLI; launchd's PATH doesn't include it. -->
+<string>/Users/cbutler/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex</string>
+<string>do</string>
+<string>--autostart=false</string>
+<string>/Users/cbutler/.config/rex/renumber.lua</string>
+<string>--all</string>
+</array>
+<key>RunAtLoad</key>
+<true/>
+<key>KeepAlive</key>
+<true/>
+<key>ThrottleInterval</key>
+<integer>10</integer>
+<key>StandardOutPath</key>
+<string>/tmp/rex-renumber.log</string>
+<key>StandardErrorPath</key>
+<string>/tmp/rex-renumber.log</string>
 </dict>
 </plist>

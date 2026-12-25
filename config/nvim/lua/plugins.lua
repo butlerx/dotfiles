@@ -9,7 +9,7 @@ vim.api.nvim_create_autocmd("PackChanged", {
     local kind = ev.data.kind
 
     if kind == "install" or kind == "update" then
-      if name == "nvim-treesitter" then
+      if name == "nvim-treesitter" and vim.fn.executable("tree-sitter") == 1 then
         if not ev.data.active then
           vim.cmd.packadd("nvim-treesitter")
         end
@@ -56,7 +56,6 @@ vim.pack.add({
   gh("zbirenbaum/copilot-cmp"),
   gh("nzlov/cmp-tabby"),
   gh("MeanderingProgrammer/render-markdown.nvim"),
-  gh("nickjvandyke/opencode.nvim"),
   gh("coder/claudecode.nvim"),
   gh("mr55p-dev/claude-tmux.nvim"),
 
@@ -82,6 +81,8 @@ vim.pack.add({
   gh("vim-airline/vim-airline-themes"),
   gh("Yggdroot/indentLine"),
   gh("folke/snacks.nvim"),
+  gh("folke/which-key.nvim"),
+  gh("nvim-mini/mini.icons"),
   gh("mhinz/vim-startify"),
 
   -- Language support (always loaded)
@@ -164,7 +165,7 @@ vim.api.nvim_create_autocmd("FileType", {
   once = true,
   callback = function()
     vim.pack.add({
-      gh("rust-lang/rust.vim"),
+      { src = gh("rust-lang/rust.vim"), version = "main" }, -- Upstream moved from master.
       gh("mrcjkb/rustaceanvim"),
     })
   end,

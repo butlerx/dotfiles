@@ -1,3 +1,8 @@
 # pets: symlink=~/.config/nvim
-# pets: package=ripgrep, package=perl, package=apt:ruby-full, package=luarocks
-# pets: package=npm:neovim
+# pets: package=ripgrep, package=luarocks, package=imagemagick, package=chafa
+# pets: package=go:github.com/junegunn/fzf@latest, package=go:github.com/jesseduffield/lazygit@latest
+# pets: package=apt:texlive-latex-base, package=brew:tectonic
+# pets: package=apt:sqlite3, package=brew:sqlite
+# pets: package=cargo:tree-sitter-cli, package=cargo:uv, package=cargo:viu
+# pets: package=npm:neovim, package=npm:@anthropic-ai/claude-code, package=npm:@mermaid-js/mermaid-cli
+# pets: post=sh -c "${PETS_DIR:-$HOME/.dotfiles}/config/nvim/install-mermaid-browser.sh"

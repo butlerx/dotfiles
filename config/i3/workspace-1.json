@@ -19,9 +19,7 @@
       "marks": [],
       "name": "Signal",
       "percent": 0.333333333333333,
-      "swallows": [
-        {}
-      ],
+      "swallows": [{}],
       "type": "con"
     },
     {
@@ -37,9 +35,7 @@
       "marks": [],
       "name": "Slack",
       "percent": 0.333333333333333,
-      "swallows": [
-        {}
-      ],
+      "swallows": [{}],
       "type": "con"
     },
     {
@@ -55,9 +51,7 @@
       "marks": [],
       "name": "Mozilla Firefox",
       "percent": 0.333333333333333,
-      "swallows": [
-        {}
-      ],
+      "swallows": [{}],
       "type": "con"
     }
   ]

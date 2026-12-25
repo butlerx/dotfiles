@@ -15,7 +15,7 @@ utils.map = function(key)
   opts.buffer = nil
 
   if buffer then
-    api.nvim_buf_set_keymap(0, key[1], key[2], key[3], opts)
+    api.nvim_buf_set_keymap(type(buffer) == "number" and buffer or 0, key[1], key[2], key[3], opts)
   else
     api.nvim_set_keymap(key[1], key[2], key[3], opts)
   end

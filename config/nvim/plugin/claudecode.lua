@@ -1,24 +1,24 @@
-local tmux_ok, claude_tmux = pcall(require, "claude-tmux")
-if not tmux_ok then
-  vim.notify("claudecode: failed to load claude-tmux: " .. tostring(claude_tmux), vim.log.levels.WARN)
-  return
-end
-
 local claude_ok, claudecode = pcall(require, "claudecode")
 if not claude_ok then
   vim.notify("claudecode: failed to load claudecode: " .. tostring(claudecode), vim.log.levels.WARN)
   return
 end
 
-local tmux_provider = claude_tmux.setup({
-  split_size = 35,
-})
+local provider = "auto" -- Snacks/native when no multiplexer is available.
+if vim.env.TMUX and vim.env.TMUX ~= "" then
+  local ok, claude_tmux = pcall(require, "claude-tmux")
+  if ok then
+    provider = claude_tmux.setup({
+      split_size = 35,
+      toggle_key = false, -- Do not overwrite the shared Ctrl+J navigation binding.
+    })
+  end
+elseif require("rex_terminal").is_available() then
+  provider = require("rex_terminal").claude_provider()
+end
 
-claudecode.setup({
-  terminal = {
-    provider = tmux_provider,
-  },
-})
+local cli = require("providers").resolve("claude")
+claudecode.setup({ terminal = { provider = provider }, terminal_cmd = cli ~= "" and cli or "claude" })
 
 vim.o.autoread = true
 
