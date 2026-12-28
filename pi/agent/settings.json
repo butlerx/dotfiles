@@ -3,9 +3,11 @@
   "defaultProvider": "github-copilot",
   "defaultThinkingLevel": "xhigh",
   "enableInstallTelemetry": false,
-  "extensions": ["-builtin:mcp"],
+  "extensions": [
+    "-builtin:mcp"
+  ],
   "hideThinkingBlock": true,
-  "lastChangelogVersion": "1.11.0",
+  "lastChangelogVersion": "1.12.0",
   "markdown": {
     "mermaid": "streaming"
   },
@@ -93,7 +95,7 @@
   },
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-powerline-footer\",\"scope\":\"user\"}": "0.22.0",
-    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.8.0",
+    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.9.0",
     "{\"source\":\"npm:@tintinweb/pi-subagents\",\"scope\":\"user\"}": "0.27.0",
     "{\"source\":\"npm:pi-updater\",\"scope\":\"user\"}": "0.9.0",
     "{\"source\":\"npm:pi-mcp-adapter\",\"scope\":\"user\"}": "7.0.1",

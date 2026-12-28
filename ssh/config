@@ -17,20 +17,24 @@ Host *
 
 Host rb
   HostName redbrick.dcu.ie
-  user butlerx
+  User butlerx
 
 Host github.com
   HostName github.com
-  user git
+  User git
 
 Host notthe.cloud
   HostName notthe.cloud
-  user butlerx
+  User butlerx
 
 Host gobut.me
   HostName login.gobut.me
-  user butlerx
+  User butlerx
 
 Host hephaeustus 10.0.0.57
   HostName 10.0.0.57
+  User butlerx
+
+Host artemis 10.0.0.60
+  HostName 10.0.0.60
   User butlerx

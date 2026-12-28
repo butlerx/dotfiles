@@ -1,6 +1,6 @@
 # Dotfiles
 
-Home-directory configuration for Linux and macOS, deployed with
+Home-directory configuration for Linux, macOS and Synology DSM, deployed with
 [pets-configurator](https://github.com/butlerx/pets-configurator).
 
 The repository configures Zsh, Neovim/Vim, Rex/Ghostty/tmux, Git and SSH, AI
@@ -8,8 +8,10 @@ coding agents, Firefox, WeeChat, Linux desktop sessions and Home Assistant.
 
 ## Install and sync
 
-Use Pets 0.7.3+ with Cargo, Node/npm, Go and uv available on PATH. Native
-package installation may require administrator access.
+Use Pets 0.7.4+ with Cargo, Node/npm, Go and uv available on PATH. Native
+package installation may require administrator access. On Synology DSM, use the
+[small NAS profile](dsm/README.md) and static release binary instead of syncing
+the repository root.
 
 ```sh
 cargo install pets-configurator
@@ -47,8 +49,10 @@ specify the actual destinations and platform conditions.
 | `<filename>.petsfile`  | Declare files whose format cannot contain comments                         |
 | `.pets.toml`           | Repository resources and Python environments                               |
 
-`when=os:linux`, `when=os:macos` and hostname conditions select applicable
-resources. Files with multiple conditions require all of them to match.
+`when=os:linux`, `when=os:macos`, `when=os:dsm` and hostname conditions select
+applicable resources. Files with multiple conditions require all of them to
+match. DSM also matches Linux conditions; `dsm/` is a separate profile so NAS
+syncs do not provision desktop services or the workstation toolchain.
 
 ## Configuration map
 

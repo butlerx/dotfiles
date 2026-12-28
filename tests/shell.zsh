@@ -145,4 +145,31 @@ for age in missing fresh stale; do
   ) || exit 1
 done
 
-print 'PASS: shell tooling, PATH, OpenTofu/uv completion, prompt and cross-platform startup cache'
+# DSM login setup must not exec Zsh in non-interactive provisioning commands.
+/bin/sh -c '
+  . "$1" || exit 1
+  [ "$PETS_DIR" = "$HOME/.dotfiles/dsm" ] || exit 1
+  [ "$SHELL" = "$(command -v zsh)" ] || exit 1
+  case $PATH in
+    "$HOME/.local/bin:/usr/local/bin:/usr/local/sbin:/usr/syno/bin:"*) ;;
+    *) exit 1 ;;
+  esac
+' sh "$repo/dsm/profile" || fail "DSM non-interactive login profile"
+
+# The DSM wrapper reuses the shared shell, then restores its safe Pets profile.
+print -r -- 'export PETS_DIR="$HOME/.dotfiles"
+alias cat=bat
+export PAGER=bat EDITOR=nvim' >"$HOME/.dotfiles/zshrc"
+(
+  source "$repo/dsm/zshrc" || fail "DSM shell wrapper"
+  [[ $PETS_DIR == "$HOME/.dotfiles/dsm" ]] || fail "DSM Pets profile selection"
+  ((${fpath[(Ie)$HOME/.dotfiles/dsm/completions]})) || fail "DSM Pets completions"
+  if ((!$+commands[bat])); then
+    [[ ${+aliases[cat]} == 0 && $PAGER == more ]] || fail "DSM pager fallback"
+  fi
+  if ((!$+commands[nvim])); then
+    [[ $EDITOR == vi ]] || fail "DSM editor fallback"
+  fi
+) || exit 1
+
+print 'PASS: shell tooling, PATH, OpenTofu/uv completion, prompt, startup cache and DSM profile'
