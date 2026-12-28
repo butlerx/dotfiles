@@ -1,0 +1,27 @@
+# pets: symlink=~/.zshrc
+# pets: when=os:dsm
+# pets: package=synopkg:zsh-static
+# pets: package=opkg:less
+
+# Reuse the shared shell without asking Pets to provision its desktop toolchain.
+fpath=("$HOME/.dotfiles/dsm/completions" $fpath)
+source "$HOME/.dotfiles/zshrc"
+export PETS_DIR="$HOME/.dotfiles/dsm"
+typeset -U path PATH
+path+=(/opt/bin /opt/sbin)
+
+# Keep everyday tools usable without pulling in development toolchains.
+if ((!$+commands[bat])); then
+  unalias cat 2>/dev/null
+  export PAGER=more
+fi
+if ((!$+commands[less])); then
+  export BAT_PAGER=more DELTA_PAGER=more
+fi
+if ((!$+commands[nvim])); then
+  if (($+commands[vim])); then
+    export EDITOR=vim
+  else
+    export EDITOR=vi
+  fi
+fi

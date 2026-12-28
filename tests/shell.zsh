@@ -145,13 +145,18 @@ for age in missing fresh stale; do
   ) || exit 1
 done
 
-# DSM login setup must not exec Zsh in non-interactive provisioning commands.
+# DSM login setup must not exec Zsh in provisioning commands or without a TTY.
+command mkdir -p "$HOME/.local/bin"
+print -r -- '#!/bin/sh
+exit 99' >"$HOME/.local/bin/zsh"
+command chmod +x "$HOME/.local/bin/zsh"
+/bin/sh -ic '. "$1"; [ "$PETS_DIR" = "$HOME/.dotfiles/dsm" ]' sh "$repo/dsm/profile" </dev/null 2>/dev/null || fail "DSM interactive profile without TTY"
 /bin/sh -c '
   . "$1" || exit 1
   [ "$PETS_DIR" = "$HOME/.dotfiles/dsm" ] || exit 1
   [ "$SHELL" = "$(command -v zsh)" ] || exit 1
   case $PATH in
-    "$HOME/.local/bin:/usr/local/bin:/usr/local/sbin:/usr/syno/bin:"*) ;;
+    "$HOME/.local/bin:/usr/local/bin:/usr/local/sbin:/usr/syno/bin:/opt/bin:/opt/sbin:"*) ;;
     *) exit 1 ;;
   esac
 ' sh "$repo/dsm/profile" || fail "DSM non-interactive login profile"
@@ -160,16 +165,35 @@ done
 print -r -- 'export PETS_DIR="$HOME/.dotfiles"
 alias cat=bat
 export PAGER=bat EDITOR=nvim' >"$HOME/.dotfiles/zshrc"
-(
-  source "$repo/dsm/zshrc" || fail "DSM shell wrapper"
-  [[ $PETS_DIR == "$HOME/.dotfiles/dsm" ]] || fail "DSM Pets profile selection"
-  ((${fpath[(Ie)$HOME/.dotfiles/dsm/completions]})) || fail "DSM Pets completions"
-  if ((!$+commands[bat])); then
-    [[ ${+aliases[cat]} == 0 && $PAGER == more ]] || fail "DSM pager fallback"
-  fi
-  if ((!$+commands[nvim])); then
-    [[ $EDITOR == vi ]] || fail "DSM editor fallback"
-  fi
-) || exit 1
+for tools in missing vim full; do
+  (
+    toolbin="$sandbox/dsm-$tools"
+    command mkdir -p "$toolbin"
+    binaries=()
+    [[ $tools == missing ]] || binaries+=(vim)
+    [[ $tools != full ]] || binaries+=(bat nvim less)
+    for binary in $binaries; do
+      print -r -- '#!/bin/sh
+exit 0' >"$toolbin/$binary"
+      command chmod +x "$toolbin/$binary"
+    done
+    path=("$toolbin")
+    rehash
+    unset BAT_PAGER DELTA_PAGER
+    source "$repo/dsm/zshrc" || fail "DSM shell wrapper ($tools)"
+    [[ $PETS_DIR == "$HOME/.dotfiles/dsm" ]] || fail "DSM Pets profile selection"
+    ((${fpath[(Ie)$HOME/.dotfiles/dsm/completions]})) || fail "DSM Pets completions"
+    if [[ $tools == full ]]; then
+      [[ $aliases[cat] == bat && $PAGER == bat && $EDITOR == nvim ]] || fail "DSM installed tools not preserved"
+      [[ ${+BAT_PAGER} == 0 && ${+DELTA_PAGER} == 0 ]] || fail "DSM less unnecessarily overridden"
+    else
+      [[ ${+aliases[cat]} == 0 && $PAGER == more ]] || fail "DSM pager fallback"
+      [[ $BAT_PAGER == more && $DELTA_PAGER == more ]] || fail "DSM missing less fallback"
+      expected_editor=vi
+      [[ $tools != vim ]] || expected_editor=vim
+      [[ $EDITOR == $expected_editor ]] || fail "DSM editor fallback ($tools)"
+    fi
+  ) || exit 1
+done
 
 print 'PASS: shell tooling, PATH, OpenTofu/uv completion, prompt, startup cache and DSM profile'

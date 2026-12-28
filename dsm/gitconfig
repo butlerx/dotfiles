@@ -1,0 +1,6 @@
+# pets: symlink=~/.gitconfig
+# pets: when=os:dsm
+# pets: package=synopkg:git
+
+[include]
+  path = ~/.dotfiles/gitconfig

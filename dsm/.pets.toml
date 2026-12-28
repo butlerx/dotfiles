@@ -1,0 +1,6 @@
+version = 1
+
+[[generated]]
+kind   = "completion"
+shell  = "zsh"
+target = "completions/_pets"

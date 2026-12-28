@@ -124,9 +124,48 @@ package.loaded.copilot_cmp = {
     cmp = true
   end,
 }
+-- Model copilot-cmp's legacy dot call; the config must replace it before setup.
+local source = {
+  is_available = function(self)
+    return not self.client.is_stopped()
+  end,
+}
+package.loaded["copilot_cmp.source"] = source
 package.loaded["render-markdown"] = { setup = function() end }
 dofile("config/nvim/plugin/copilot.lua")
 assert(copilot and cmp)
+local stopped, attached = false, true
+local client
+client = {
+  id = 42,
+  name = "copilot",
+  is_stopped = function(self)
+    assert(self == client, "Copilot availability must use client:is_stopped()")
+    return stopped
+  end,
+}
+local get_clients = vim.lsp.get_clients
+local lookups = 0
+vim.lsp.get_clients = function(opts)
+  if not opts then
+    return {}
+  end
+  assert(opts.id == client.id and opts.bufnr == vim.api.nvim_get_current_buf())
+  lookups = lookups + 1
+  return attached and { client } or {}
+end
+assert(source.is_available({ client = client }), "attached Copilot must remain available")
+attached = false
+assert(not source.is_available({ client = client }), "detached Copilot must be unavailable")
+attached, stopped = true, true
+assert(not source.is_available({ client = client }), "stopped Copilot must be unavailable")
+stopped, client.name = false, "other"
+assert(not source.is_available({ client = client }), "other LSP clients must be unavailable")
+assert(lookups == 2, "stopped and non-Copilot clients must not query attachments")
+client.name = "copilot"
+dofile("config/nvim/plugin/copilot.lua")
+assert(source.is_available({ client = client }), "Copilot compatibility must survive config reload")
+vim.lsp.get_clients = get_clients
 
 -- Claude keeps the tmux provider, falls back outside multiplexers.
 local provider, tmux_config

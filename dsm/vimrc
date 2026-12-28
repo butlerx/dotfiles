@@ -1,0 +1,7 @@
+" pets: symlink=~/.vimrc
+" pets: when=os:dsm
+
+source ~/.dotfiles/vimrc
+" Load the shared theme before Vim's normal package-loading phase.
+packloadall
+silent! colorscheme monokai

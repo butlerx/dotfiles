@@ -4,5 +4,6 @@ emulate -L zsh
 setopt err_exit
 root=${MISE_PROJECT_ROOT:-${0:A:h:h:h:h:h}}
 cd "$root"
-for file in zshrc zsh.d/*.zsh tests/*.zsh .mise/lib/*.zsh .mise/tasks/**/*(N.); do zsh -n "$file"; done
+for file in dsm/profile dsm/*.sh; do sh -n "$file"; done
+for file in zshrc dsm/zshrc zsh.d/*.zsh tests/*.zsh .mise/lib/*.zsh .mise/tasks/**/*(N.); do zsh -n "$file"; done
 print 'PASS: Zsh configuration/test/task syntax'

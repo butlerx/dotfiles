@@ -1,0 +1,2 @@
+# pets: symlink=~/.tmux
+# pets: when=os:dsm

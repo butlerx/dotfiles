@@ -1,0 +1,15 @@
+# pets: symlink=~/.profile
+# pets: when=os:dsm
+
+# DSM omits Package Center tools and user-local binaries from SSH's PATH.
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/local/sbin:/usr/syno/bin:/opt/bin:/opt/sbin:$PATH"
+export PETS_DIR="$HOME/.dotfiles/dsm"
+
+if command -v zsh >/dev/null 2>&1; then
+  SHELL=$(command -v zsh)
+  export SHELL
+  # Keep non-interactive login shells usable for scripts and provisioning.
+  case $- in
+    *i*) [ ! -t 0 ] || exec "$SHELL" -l ;;
+  esac
+fi
