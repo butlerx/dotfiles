@@ -45,7 +45,9 @@
   ],
   "powerline": {
     "welcome": false,
-    "disabledSegments": ["cost"],
+    "disabledSegments": [
+      "cost"
+    ],
     "git": {
       "hostIcon": true,
       "polling": "branch"

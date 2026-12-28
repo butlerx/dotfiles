@@ -30,3 +30,7 @@ Host notthe.cloud
 Host gobut.me
   HostName login.gobut.me
   user butlerx
+
+Host hephaeustus 10.0.0.57
+  HostName 10.0.0.57
+  User butlerx
